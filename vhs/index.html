@@ -1,0 +1,1127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>VHS Cabinet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Share+Tech+Mono&family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --wall:#241a12; --wall2:#17100a; --ink:#f3e9d7;
+    --dim:#c9b797; --wood:#6b4226; --wood-d:#4a2b16; --wood-l:#8a5a33;
+    --beige:#d8cdb4; --beige-d:#a99a7a; --panel:#1c1c1e; --panel2:#2a2a2d;
+    --led:#ff3b30; --osd:#2743c7; --accent:#e8b33d;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --wall:#b99c6e; --wall2:#93764a; --ink:#2b1d10; --dim:#4d3a20; --accent:#7a5205; }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation-duration:.01ms!important;transition-duration:.01ms!important} }
+  body{
+    margin:0; color:var(--ink); font-family:Archivo,system-ui,sans-serif;
+    background:
+      radial-gradient(1100px 520px at 50% -80px, rgba(232,179,61,.20), transparent 60%),
+      repeating-linear-gradient(90deg, rgba(0,0,0,.14) 0 2px, transparent 2px 90px),
+      linear-gradient(var(--wall), var(--wall2));
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 16px 34px}
+  body.camera-moving,body.theater{overflow:hidden;overscroll-behavior:none}
+  body::after{
+    content:"";position:fixed;inset:0;z-index:65;pointer-events:none;opacity:0;transition:opacity .45s ease;
+    background:radial-gradient(72% 62% at 50% 48%,transparent 52%,rgba(5,2,0,.58) 100%);
+  }
+  body.camera-moving::after{opacity:1}
+  .topbar,footer{transition:opacity .45s ease,filter .45s ease}
+  body.camera-moving .topbar,body.camera-moving footer{opacity:.16;filter:blur(1px)}
+
+  /* ---------- search bar, old-school beveled ---------- */
+  .topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .sign{font-weight:900;letter-spacing:.14em;text-transform:uppercase;font-size:.82rem;color:var(--dim)}
+  .sign b{color:var(--accent)}
+  .searchbox{
+    display:flex;align-items:stretch;gap:0;background:var(--beige);color:#2b2113;
+    border:3px solid;border-color:#fff8e6 #6e6046 #6e6046 #fff8e6;border-radius:6px;
+    box-shadow:0 4px 0 rgba(0,0,0,.45);overflow:hidden;flex:1 1 340px;max-width:560px;
+  }
+  .searchbox .mag{display:grid;place-items:center;padding:0 10px;background:linear-gradient(#efe6cf,#cfc09c);border-right:2px groove #fff8e6}
+  .searchbox input{
+    flex:1;min-width:0;border:0;outline:0;background:#fdfaf0;color:#241a0c;
+    font:600 1rem "Share Tech Mono",monospace;padding:12px 10px;min-height:48px;
+    box-shadow:inset 2px 2px 5px rgba(60,45,20,.35);
+  }
+  .searchbox input::placeholder{color:#8a7a58}
+  .searchbox button{
+    border:0;cursor:pointer;background:linear-gradient(#f2ead2,#c9b98f);color:#3a2c14;
+    font:900 .78rem Archivo,sans-serif;letter-spacing:.1em;padding:0 16px;min-height:48px;
+    border-left:2px groove #fff8e6;
+  }
+  .searchbox button:active{background:linear-gradient(#c9b98f,#f2ead2)}
+  .count{font-family:"Share Tech Mono",monospace;font-size:.85rem;color:var(--dim)}
+  .cabinet .searchbox{max-width:none;width:100%;flex:none;margin-bottom:14px}
+
+  .room>*{min-width:0}
+  .room{display:grid;grid-template-columns:minmax(340px,5fr) 7fr;gap:22px;align-items:start}
+  body.camera-moving .room{will-change:transform}
+  @media (max-width:860px){ .room{grid-template-columns:1fr} }
+
+  /* ---------- wooden cabinet + shelf ---------- */
+  .cabinet{
+    background:
+      repeating-linear-gradient(93deg, rgba(0,0,0,.10) 0 3px, transparent 3px 46px),
+      linear-gradient(160deg,var(--wood-l),var(--wood) 45%,var(--wood-d));
+    border:6px solid var(--wood-d);border-radius:10px;
+    box-shadow:inset 0 0 0 3px rgba(255,220,170,.18), inset 0 -26px 34px rgba(0,0,0,.4), 0 18px 34px rgba(0,0,0,.5);
+    padding:16px 14px 10px;
+  }
+  .cabinet h2{
+    margin:0 2px 12px;font-size:.8rem;font-weight:900;letter-spacing:.22em;text-transform:uppercase;
+    color:#f0d9ae;text-shadow:0 2px 0 rgba(0,0,0,.55);display:flex;justify-content:space-between;gap:8px;
+  }
+  .cabinet h2 span{letter-spacing:.05em;text-transform:none;font-family:Caveat,cursive;font-size:1.05rem;color:#ffe9bd}
+  .shelf{
+    display:flex;flex-direction:column;gap:6px;
+    padding:16px 12px 14px;border-radius:4px;
+    background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.16) 70%,transparent);
+    box-shadow:inset 0 14px 22px rgba(0,0,0,.55);
+  }
+  .plank{
+    height:20px;margin:0 -6px;border-radius:3px;
+    background:repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 3px,transparent 3px 52px),linear-gradient(var(--wood-l),var(--wood-d));
+    box-shadow:0 8px 14px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,225,180,.35);
+  }
+  .tape{
+    --c:#555;position:relative;height:56px;min-width:0;border:0;cursor:pointer;
+    border-radius:6px;padding:7px 10px;color:#fff;text-align:left;
+    background:
+      linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 34%,rgba(0,0,0,.28) 82%,rgba(0,0,0,.55)),
+      linear-gradient(90deg,rgba(0,0,0,.35),transparent 12%,transparent 88%,rgba(0,0,0,.4)),
+      var(--c);
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.35), inset 0 3px 0 rgba(255,255,255,.18), 0 5px 8px rgba(0,0,0,.5);
+    transition:transform .28s cubic-bezier(.2,.9,.3,1.4), filter .25s, opacity .25s;
+    display:flex;flex-direction:row;align-items:center;gap:10px;
+  }
+  .tape:nth-child(odd){margin-left:9px}
+  .tape:nth-child(even){margin-right:9px}
+  .tape:hover,.tape:focus-visible{transform:translateX(14px);outline:none;z-index:3;filter:brightness(1.1)}
+  .tape:focus-visible{box-shadow:0 0 0 3px var(--accent),0 6px 10px rgba(0,0,0,.5)}
+  .tape .ridges{flex:none;width:16px;height:34px;border-radius:3px;
+    background:repeating-linear-gradient(90deg,rgba(0,0,0,.5) 0 3px,rgba(255,255,255,.16) 3px 5px,transparent 5px 8px)}
+  .tape .label{
+    flex:1;min-width:0;height:100%;background:linear-gradient(#fdf6dd,#f0e2ba);color:#33240f;
+    border-radius:3px;box-shadow:inset 0 0 0 1px rgba(120,90,40,.4),0 1px 3px rgba(0,0,0,.4);
+    display:flex;align-items:center;padding:2px 14px;overflow:hidden;
+  }
+  .tape .label span{
+    font-family:Caveat,cursive;font-weight:700;font-size:1.32rem;line-height:1.05;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;
+  }
+  .tape .foot{flex:none;font:700 .58rem "Share Tech Mono",monospace;letter-spacing:.1em;white-space:nowrap;color:rgba(255,255,255,.88);text-shadow:0 1px 2px #000}
+  .tape.pulled{transform:translateX(34px);opacity:.4;filter:saturate(.55);z-index:4}
+  .shelf.has-pick .tape:not(.pulled){opacity:.62;filter:saturate(.65)}
+  .tape[hidden]{display:none}
+  .empty{
+    display:none;width:100%;text-align:center;padding:38px 10px 30px;color:#ffe9bd;
+    font-family:Caveat,cursive;font-size:1.5rem;
+  }
+  .empty.show{display:block}
+  .cab-note{margin:12px 4px 6px;font-size:.8rem;line-height:1.45;color:#f0d9ae;opacity:.92}
+
+  /* ---------- TV + VCR stage ---------- */
+  .stage{min-width:0;position:relative;--player-scale:1}
+  .stage:focus{outline:none}
+  .player-shell{position:relative;width:100%}
+  .theater-bar{display:none}
+  .resize-handle{display:none}
+  body.theater .stage{
+    position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;
+    gap:10px;overflow:auto;padding:12px 12px max(14px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    background:
+      radial-gradient(900px 520px at 50% 8%,rgba(232,179,61,.20),transparent 62%),
+      radial-gradient(120% 100% at 50% 45%,transparent 48%,rgba(0,0,0,.62)),
+      linear-gradient(var(--wall),var(--wall2));
+  }
+  body.theater .theater-bar{
+    position:sticky;top:0;z-index:8;width:min(1180px,100%);display:flex;flex-wrap:wrap;align-items:center;
+    justify-content:space-between;gap:9px 14px;padding:8px 10px;border-radius:12px;color:#eee;
+    background:linear-gradient(180deg,rgba(58,58,64,.96),rgba(24,24,28,.97));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 30px rgba(0,0,0,.48);
+  }
+  .theater-left,.size-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .theater-title{
+    max-width:34ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-family:Caveat,cursive;font-weight:700;font-size:1.35rem;color:#ffe9bd;
+  }
+  .theater-btn,.size-btn{
+    cursor:pointer;border:0;border-radius:7px;min-height:44px;padding:0 14px;
+    font:900 .76rem Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;
+    background:linear-gradient(#4a4a50,#26262b);color:#eee;
+    box-shadow:0 4px 0 #0c0c0e,inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .theater-btn:active,.size-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0c0c0e}
+  .theater-btn:focus-visible,.size-btn:focus-visible,.size-slider:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .back-btn{background:linear-gradient(#8a5a33,#5d3a1c)}
+  .size-label{font:700 .72rem "Share Tech Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#c9c9d1}
+  .size-btn{min-width:44px;padding:0 10px}
+  .size-btn[aria-pressed="true"]{background:linear-gradient(#f0c75e,#c98f1d);color:#2b1c04;box-shadow:0 4px 0 #6e4d08,inset 0 1px 0 #fff3cf}
+  .size-slider{width:112px;accent-color:var(--accent);cursor:pointer}
+  .size-value{min-width:4ch;font:700 .82rem "Share Tech Mono",monospace;color:#ffe9bd}
+  body.theater .player-shell{
+    --max-player-w:max(280px,min(97vw,calc((100dvh - 348px)*1.333)));
+    width:calc(var(--max-player-w)*var(--player-scale));max-width:97vw;flex:none;margin:auto;
+    display:flex;flex-direction:column;
+  }
+  body.theater .tv{padding:clamp(12px,2vw,22px) clamp(12px,2vw,22px) 12px}
+  body.theater .vcr{margin-top:12px;padding:12px 14px}
+  body.theater .slot{height:30px}
+  body.theater .vcr-row{margin-top:10px}
+  body.theater .plaque{margin-top:12px;padding:10px 16px;transform:rotate(-.3deg)}
+  body.theater .plaque .t{font-size:1.38rem}
+  body.theater .resize-handle{
+    position:absolute;right:-12px;bottom:-12px;z-index:6;width:46px;height:46px;border-radius:50%;
+    display:grid;place-items:center;background:linear-gradient(#f0c75e,#c98f1d);color:#2b1c04;
+    font-size:1.35rem;font-weight:900;cursor:nwse-resize;touch-action:none;user-select:none;
+    box-shadow:0 7px 18px rgba(0,0,0,.5),inset 0 1px 0 #fff3cf;
+  }
+  @media (min-width:920px) and (min-aspect-ratio:21/20){
+    body.theater .player-shell{
+      --max-player-w:min(97vw,calc((100dvh - 156px)*1.333 + 356px));
+      display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto auto;
+      column-gap:16px;align-items:start;
+    }
+    body.theater .tv{grid-column:1;grid-row:1/3}
+    body.theater .vcr{grid-column:2;grid-row:1;margin-top:0}
+    body.theater .vcr-row{flex-direction:column;align-items:stretch}
+    body.theater .readout{min-width:0}
+    body.theater .deck-btns{display:grid;grid-template-columns:1fr 1fr}
+    body.theater .deck-btns .drive-btn{grid-column:1/3;justify-content:center}
+    body.theater .plaque{grid-column:2;grid-row:2;align-self:end}
+  }
+  @media (max-height:560px){
+    body.theater .stage{gap:7px;padding-top:8px}
+    body.theater .theater-bar{padding:6px 8px}
+    body.theater .theater-btn,body.theater .size-btn{min-height:40px}
+    body.theater .player-shell{--max-player-w:max(280px,min(97vw,calc((100dvh - 270px)*1.333)))}
+    body.theater .plaque{display:none!important}
+    body.theater .tv-base{display:none}
+    body.theater .vcr{padding:9px 11px}
+  }
+  @media (min-width:920px) and (min-aspect-ratio:21/20) and (max-height:560px){
+    body.theater .player-shell{--max-player-w:min(97vw,calc((100dvh - 126px)*1.333 + 356px))}
+  }
+  .return-pill{
+    position:fixed;right:16px;bottom:max(16px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));z-index:64;
+    cursor:pointer;border:0;border-radius:999px;min-height:52px;padding:0 20px;
+    font:900 .82rem Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;
+    background:linear-gradient(#f0c75e,#c98f1d);color:#2b1c04;
+    box-shadow:0 8px 22px rgba(0,0,0,.5),inset 0 1px 0 #fff3cf;
+  }
+  .return-pill[hidden]{display:none}
+  .return-pill:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .tv{
+    background:linear-gradient(165deg,#3a3a3e,#17171a 60%,#232327);
+    border-radius:26px;padding:20px 20px 14px;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.22), inset 0 -14px 26px rgba(0,0,0,.6), 0 22px 40px rgba(0,0,0,.55);
+  }
+  .screen{
+    position:relative;aspect-ratio:4/3;background:#000;border-radius:22px/18px;overflow:hidden;
+    box-shadow:inset 0 0 0 4px #0a0a0c, inset 0 0 60px rgba(0,0,0,.85);
+  }
+  .screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#000}
+  .screen.playing iframe{display:block}
+  .blue{
+    position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:22px;
+    background:radial-gradient(120% 100% at 50% 40%,#3550d8,var(--osd) 55%,#16277e);
+    color:#eef2ff;font-family:"Share Tech Mono",monospace;
+  }
+  .screen.playing .blue{display:none}
+  .blue .big{font-size:clamp(1.5rem,4.5vw,2.4rem);letter-spacing:.28em;text-shadow:2px 2px 0 rgba(0,0,0,.4)}
+  .blue p{margin:12px auto 0;max-width:36ch;line-height:1.55;font-size:.95rem;color:#cdd8ff}
+  .blue .blink{animation:blink 1.1s steps(2,start) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .scanlines{position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;opacity:.35;
+    background:repeating-linear-gradient(180deg,rgba(255,255,255,.16) 0 1px,transparent 1px 3px)}
+  .glare{position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+    background:linear-gradient(115deg,rgba(255,255,255,.14),transparent 42%)}
+  .tv-base{display:flex;justify-content:space-between;align-items:center;padding:10px 6px 2px;color:#9a9aa2;
+    font:700 .68rem Archivo,sans-serif;letter-spacing:.3em;text-transform:uppercase}
+  .tv-base .dot{width:9px;height:9px;border-radius:50%;background:#3ddc5a;box-shadow:0 0 9px #3ddc5a;display:inline-block;margin-right:7px;vertical-align:1px}
+
+  .vcr{
+    margin-top:16px;background:linear-gradient(180deg,var(--panel2),var(--panel) 55%,#101012);
+    border-radius:12px;padding:16px;box-shadow:inset 0 2px 0 rgba(255,255,255,.16),0 16px 30px rgba(0,0,0,.5);
+    color:#d7d7dc;
+  }
+  .slot{
+    position:relative;height:34px;border-radius:6px;background:#050506;overflow:hidden;
+    box-shadow:inset 0 4px 10px #000,inset 0 -2px 0 rgba(255,255,255,.14),0 1px 0 rgba(255,255,255,.1);
+    display:grid;place-items:center;
+  }
+  .slot .in-tape{
+    position:absolute;inset:4px 7% auto;height:26px;border-radius:4px;transform:translateY(-34px);
+    background:linear-gradient(180deg,#3c3c40,#17171a);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12);
+    display:grid;place-items:center;font:700 .62rem "Share Tech Mono",monospace;letter-spacing:.3em;color:#bdbdc6;
+    transition:transform .45s cubic-bezier(.3,.8,.3,1);
+  }
+  .vcr.loaded .slot .in-tape{transform:translateY(0)}
+  .vcr.loading .slot{box-shadow:inset 0 4px 10px #000,inset 0 -2px 0 rgba(255,255,255,.14),0 0 0 2px rgba(232,179,61,.75),0 0 22px rgba(232,179,61,.45)}
+  .vcr-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:14px}
+  .readout{
+    background:#0a0505;border-radius:6px;padding:8px 14px;min-width:196px;
+    box-shadow:inset 0 2px 8px #000,0 1px 0 rgba(255,255,255,.1);
+    font-family:"Share Tech Mono",monospace;color:var(--led);text-shadow:0 0 8px rgba(255,59,48,.8);
+  }
+  .readout .mode{font-size:.72rem;letter-spacing:.34em}
+  .readout .counter{font-size:1.55rem;line-height:1.15;letter-spacing:.12em}
+  .readout .clock-blink{animation:blink 1s steps(2,start) infinite}
+  .deck-btns{display:flex;gap:9px;flex-wrap:wrap}
+  .deck-btns button,.drive-btn{
+    cursor:pointer;border:0;border-radius:7px;min-height:48px;padding:0 18px;
+    font:900 .8rem Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;
+    display:inline-flex;align-items:center;gap:8px;
+    background:linear-gradient(#4a4a50,#26262b);color:#eee;box-shadow:0 4px 0 #0c0c0e,inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .deck-btns button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #0c0c0e}
+  .deck-btns button:disabled{opacity:.38;cursor:not-allowed}
+  .deck-btns .eject{background:linear-gradient(#8a5a33,#5d3a1c)}
+  .drive-btn{background:linear-gradient(#f0c75e,#c98f1d);color:#2b1c04;box-shadow:0 4px 0 #6e4d08,inset 0 1px 0 #fff3cf}
+  .drive-btn[hidden]{display:none}
+
+  .plaque{
+    margin-top:16px;background:linear-gradient(#fdf6dd,#f0e2ba);color:#33240f;border-radius:5px;
+    padding:14px 18px;transform:rotate(-.5deg);
+    box-shadow:0 8px 18px rgba(0,0,0,.4);display:none;
+  }
+  .plaque.show{display:block}
+  .plaque .t{font-family:Caveat,cursive;font-weight:700;font-size:1.65rem;line-height:1.1}
+  .plaque .m{margin-top:4px;font-family:"Share Tech Mono",monospace;font-size:.82rem;color:#6b5326}
+
+  footer{margin-top:22px;font-size:.85rem;line-height:1.6;color:var(--dim);max-width:78ch}
+  footer b{color:var(--ink)}
+
+  /* insertion scene: VCR front panel that appears for the load/eject */
+  .insert-scene{
+    position:fixed;inset:0;z-index:72;pointer-events:none;opacity:0;visibility:hidden;
+    transition:opacity .4s ease,visibility .4s;
+    background:radial-gradient(90% 80% at 62% 42%,transparent 34%,rgba(4,2,0,.62) 100%);
+  }
+  .insert-scene.show{opacity:1;visibility:visible}
+  .scene-vcr{
+    position:absolute;right:max(22px,5vw);bottom:max(26px,6vh);width:min(640px,92vw);
+    background:linear-gradient(180deg,#34343a,#1b1b1f 55%,#101013);color:#d7d7dc;
+    border-radius:14px;padding:16px 18px 14px;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.2),inset 0 -12px 22px rgba(0,0,0,.55),0 30px 54px rgba(0,0,0,.65);
+    opacity:0;transform:translateY(52px) scale(.96);
+    transition:opacity .5s ease,transform .55s cubic-bezier(.22,.85,.3,1.08);
+  }
+  .insert-scene.vcr-in .scene-vcr{opacity:1;transform:none}
+  .scene-vcr-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;
+    font:700 .66rem Archivo,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#9a9aa2}
+  .scene-mode{font-family:"Share Tech Mono",monospace;font-size:.92rem;letter-spacing:.24em;color:var(--led);
+    text-shadow:0 0 9px rgba(255,59,48,.85);background:#0a0505;border-radius:5px;padding:4px 10px;
+    box-shadow:inset 0 2px 7px #000}
+  .scene-slot{position:relative;height:56px;border-radius:8px;background:#030304;overflow:visible;
+    box-shadow:inset 0 6px 14px #000,inset 0 -2px 0 rgba(255,255,255,.14);perspective:700px}
+  .scene-slot-inner{position:absolute;inset:7px 4%;border-radius:5px;
+    background:linear-gradient(180deg,#000,#141416 78%,#26262b);
+    box-shadow:inset 0 8px 16px #000,inset 0 -1px 0 rgba(255,255,255,.22)}
+  .scene-flap{
+    position:absolute;inset:0;border-radius:8px;display:grid;place-items:center;
+    background:linear-gradient(180deg,#414149,#232328 58%,#17171b);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.24),inset 0 -8px 14px rgba(0,0,0,.55),0 3px 8px rgba(0,0,0,.5);
+    font:700 .72rem "Share Tech Mono",monospace;letter-spacing:.42em;color:#c6c6ce;text-indent:.42em;
+    transform-origin:top center;transition:transform .48s cubic-bezier(.3,.8,.3,1);backface-visibility:hidden;
+  }
+  .insert-scene.flap-open .scene-flap{transform:rotateX(-79deg)}
+  .scene-buttons{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:14px}
+  .scene-buttons span{
+    font:900 .68rem Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#eee;
+    background:linear-gradient(#4a4a50,#26262b);border-radius:6px;padding:10px 13px;
+    box-shadow:0 3px 0 #0c0c0e,inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .scene-buttons .scene-knob{margin-left:auto;width:34px;height:34px;padding:0;border-radius:50%;
+    background:repeating-conic-gradient(#55565e 0 10deg,#26262b 10deg 24deg);
+    box-shadow:inset 0 0 0 3px #17171a,0 3px 7px rgba(0,0,0,.55)}
+  @media (max-width:860px){
+    .scene-vcr{right:4vw;left:4vw;width:auto;bottom:max(20px,5vh)}
+  }
+
+  /* flying cassette: a proper cassette face, reels and all */
+  .flyer{
+    position:fixed;z-index:80;pointer-events:none;border-radius:9px;overflow:hidden;
+    background:linear-gradient(165deg,#3a3a41,#17171b 62%,#232329);color:#eee;
+    box-shadow:0 30px 48px rgba(0,0,0,.68),inset 0 0 0 2px rgba(255,255,255,.14),inset 0 3px 0 rgba(255,255,255,.18);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7%;padding:12px 14px;
+    will-change:transform,width,height;
+  }
+  .flyer .flabel{background:linear-gradient(#fdf6dd,#f0e2ba);color:#33240f;border-radius:4px;width:92%;
+    font-family:Caveat,cursive;font-weight:700;font-size:clamp(1.05rem,3.4vw,1.5rem);line-height:1.05;text-align:center;padding:6px 12px;
+    box-shadow:inset 0 0 0 1px rgba(120,90,40,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .flyer .window{width:88%;border-radius:7px;padding:7px 16px;opacity:0;transition:opacity .45s ease .18s;
+    background:linear-gradient(180deg,#26262c,#0e0e11);
+    box-shadow:inset 0 3px 9px #000,inset 0 0 0 2px rgba(255,255,255,.1)}
+  .flyer.face-on .window{opacity:1}
+  .flyer .reels{display:flex;justify-content:space-between;align-items:center}
+  .flyer .reel{width:clamp(30px,7vw,46px);height:clamp(30px,7vw,46px);border-radius:50%;border:4px solid #55565e;flex:none;
+    background:repeating-conic-gradient(#d9d9de 0 14deg,#26262b 14deg 60deg);
+    animation:reel-spin 1.15s linear infinite}
+  .flyer .tape-band{flex:1;height:16px;margin:0 8px;border-radius:3px;
+    background:linear-gradient(180deg,#4a3220,#241407);box-shadow:inset 0 2px 4px rgba(0,0,0,.7)}
+  .flyer .fbase{width:92%;height:12px;border-radius:3px;opacity:0;transition:opacity .45s ease .18s;
+    background:repeating-linear-gradient(90deg,rgba(0,0,0,.55) 0 4px,rgba(255,255,255,.14) 4px 6px,transparent 6px 11px)}
+  .flyer.face-on .fbase{opacity:1}
+  @keyframes reel-spin{to{transform:rotate(360deg)}}
+  @media (max-width:560px){
+    .tape{height:50px;padding:6px 8px;gap:8px}
+    .tape .label span{font-size:1.16rem}
+    .tape .foot{display:none}
+    .scene-slot{height:48px}
+    .readout{min-width:160px}
+    .tv{padding:13px 13px 10px;border-radius:20px}
+    body.theater .stage{padding-left:8px;padding-right:8px}
+    body.theater .theater-bar{flex-wrap:nowrap;justify-content:space-between;gap:6px;padding:8px}
+    .theater-left{flex:none}
+    .theater-title{display:none}
+    .size-controls{flex-wrap:nowrap;gap:6px}
+    .size-label,.size-slider,.size-value{display:none}
+    .back-btn{padding:0 10px}
+    .size-btn{min-width:40px;padding:0 8px}
+    #fullscreenBtn{width:44px;padding:0;font-size:0}
+    #fullscreenBtn::before{content:"⛶";font-size:1rem}
+    body.theater .readout{min-width:138px}
+    body.theater .deck-btns button,body.theater .drive-btn{padding:0 12px}
+    body.theater .resize-handle{right:2px;bottom:-10px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar" id="topbar">
+    <div>
+      <div class="sign">Family Videos · <b>Private shelf</b></div>
+      <div class="count" id="count">9 tapes on the shelf</div>
+    </div>
+  </div>
+
+  <div class="room" id="room">
+    <!-- cabinet -->
+    <section class="cabinet" id="cabinet" aria-label="VHS cabinet">
+      <h2>The Cabinet <span>pick one</span></h2>
+      <form class="searchbox" id="searchForm" role="search">
+        <span class="mag" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5d4a2e" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+        </span>
+        <input id="search" type="search" placeholder="SEARCH TAPES…" aria-label="Search tapes by title" autocomplete="off">
+        <button type="button" id="clearBtn">Clear</button>
+      </form>
+      <div class="shelf" id="shelf"></div>
+      <div class="empty" id="empty">no tape by that name on this shelf…</div>
+      <div class="plank" aria-hidden="true"></div>
+      <p class="cab-note">Nine converted tapes, stacked flat. Tap one and it pulls out of the pile, the VCR flap opens, and the cassette slides in — then the player fills the screen, resize it there however you like. Playback streams from the private Family&nbsp;Videos folder on Google Drive — you need to be signed in to an account that has access to it.</p>
+    </section>
+
+    <!-- TV + VCR -->
+    <section class="stage" id="stage" aria-label="TV and VCR" tabindex="-1">
+      <div class="theater-bar" role="toolbar" aria-label="Player controls">
+        <div class="theater-left">
+          <button type="button" class="theater-btn back-btn" id="backBtn">← Shelf</button>
+          <span class="theater-title" id="theaterTitle">No tape loaded</span>
+        </div>
+        <div class="size-controls">
+          <span class="size-label" id="sizeLabel">Player size</span>
+          <button type="button" class="size-btn" data-scale="0.62" aria-pressed="false" aria-label="Small player">S</button>
+          <button type="button" class="size-btn" data-scale="0.78" aria-pressed="false" aria-label="Medium player">M</button>
+          <button type="button" class="size-btn" data-scale="0.92" aria-pressed="false" aria-label="Large player">L</button>
+          <button type="button" class="size-btn" data-scale="1" aria-pressed="true" aria-label="Fill screen">Fill</button>
+          <input class="size-slider" id="sizeSlider" type="range" min="45" max="100" step="1" value="100" aria-label="Player size">
+          <output class="size-value" id="sizeValue" for="sizeSlider">100%</output>
+          <button type="button" class="theater-btn" id="fullscreenBtn">⛶ Fullscreen</button>
+        </div>
+      </div>
+      <div class="player-shell" id="playerShell">
+      <div class="tv">
+        <div class="screen" id="screen">
+          <div class="blue" id="blue">
+            <div>
+              <div class="big">▶ PLAY</div>
+              <p id="blueText">No tape in the deck.<br>Pick one off the shelf<span class="blink">_</span></p>
+            </div>
+          </div>
+          <iframe id="player" title="Tape player (Google Drive preview)" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe>
+          <div class="scanlines" aria-hidden="true"></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <div class="tv-base"><span><span class="dot"></span>Power</span><span>Trinitron-style · 4:3</span><span>CH 3</span></div>
+      </div>
+
+      <div class="vcr" id="vcr">
+        <div class="slot" id="slot"><div class="in-tape" id="inTape">VHS · HI-FI</div></div>
+        <div class="vcr-row">
+          <div class="readout" aria-live="polite">
+            <div class="mode" id="mode">STOP</div>
+            <div class="counter" id="counter"><span class="clock-blink">12:00</span></div>
+          </div>
+          <div class="deck-btns">
+            <button type="button" id="playBtn" disabled>▶ Play</button>
+            <button type="button" id="stopBtn" disabled>■ Stop</button>
+            <button type="button" id="ejectBtn" class="eject" disabled>⏏ Eject</button>
+            <a class="drive-btn" id="driveBtn" href="#" target="_blank" rel="noopener" hidden>Open in Drive ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="plaque" id="plaque">
+        <div class="t" id="plaqueTitle"></div>
+        <div class="m" id="plaqueMeta"></div>
+      </div>
+      <div class="resize-handle" id="resizeHandle" aria-hidden="true" title="Drag to resize player">⤡</div>
+      </div>
+    </section>
+  </div>
+
+  <footer id="pageFooter">
+    <b>Private prototype.</b> These are the nine H.265 MP4 viewing copies from the private Family&nbsp;Videos folder on Google Drive — Drive keeps the MP4s only, and the MKV archive stays local. Nothing here is public, and playback only works signed in to an account with access to that folder; if the picture won't start, use <b>Open in Drive</b> and play or download it there. The counter counts how long the tape has been in the deck, not the position inside the tape.
+  </footer>
+</div>
+<div class="insert-scene" id="insertScene" aria-hidden="true">
+  <div class="scene-vcr" id="sceneVcr">
+    <div class="scene-vcr-top"><span>Video Cassette Recorder</span><span class="scene-mode" id="sceneMode">LOAD</span></div>
+    <div class="scene-slot" id="sceneSlot">
+      <div class="scene-slot-inner"></div>
+      <div class="scene-flap"><span>VHS · HI-FI</span></div>
+    </div>
+    <div class="scene-buttons"><span>⏻ Power</span><span>▶ Play</span><span>■ Stop</span><span>⏏ Eject</span><span class="scene-knob"></span></div>
+  </div>
+</div>
+<button type="button" class="return-pill" id="returnBtn" hidden>▶ Return to player</button>
+
+<script>
+var TAPES = [
+  {title:"60TH Birthday celebration part 2 - trip to Hyderabad - mokkulu 2003", spine:"60TH Birthday Pt.2 ’03", id:"1efSrvM7UOyuoyHfB6zfnSglQfH3kk-iA", size:"3.07 GB", color:"#7a2e3a"},
+  {title:"Bhavani Mama, Sumant, Cleveland and America", spine:"Bhavani Mama", id:"1O6NsoryZsHNE961JE6mn9Fk_m1ndRwvY", size:"5.30 GB", color:"#1f5f5b"},
+  {title:"Chaitra, Sumant, India", spine:"Chaitra & Sumant", id:"12D_2-EMD-IA3GBMh_OdUmJJZ6N6LBBqu", size:"4.59 GB", color:"#b07a1e"},
+  {title:"Cleveland Trip", spine:"Cleveland Trip", id:"1oD9Vpyr6CLYnNotXPl4_qZpW2iXfO0Pc", size:"1.80 GB", color:"#2b4a7a"},
+  {title:"Dr Subba Rao - Shashtipoorthi Celebration", spine:"Dr Subba Rao", id:"1zs-bFlB7G3Ap2WYPqeNiZSxRi2gsgrbS", size:"2.22 GB", color:"#4a5d23"},
+  {title:"Grand Children", spine:"Grand Children", id:"129KUSSSvNSIDR_L3WJVSI17ZVvpOa8fW", size:"10.26 GB", color:"#5b3a6e"},
+  {title:"Nagaiah Retirement - Birthday Celebration - Park Picnic", spine:"Nagaiah Retirement", id:"1hGfqQ5boivR1b8M-5bnj0hxM91HoSp0x", size:"2.12 GB", color:"#9a4a24"},
+  {title:"pedmama50th and Sumant Proper", spine:"Pedmama 50th", id:"1HEAaiXY_mShbk2mnIgtvfvwAPqlEVhUf", size:"2.83 GB", color:"#33383f"},
+  {title:"Vratham Part 2 - Kalahasti - Tirupathi - Kids at Home - Pulichintala Project", spine:"Vratham Pt.2", id:"1pCM3kxX_65n9Lgk3a7x9GmFEe5z7xZkB", size:"2.99 GB", color:"#6e2434"}
+];
+
+var shelf = document.getElementById('shelf');
+var empty = document.getElementById('empty');
+var count = document.getElementById('count');
+var screen = document.getElementById('screen');
+var player = document.getElementById('player');
+var blueText = document.getElementById('blueText');
+var vcr = document.getElementById('vcr');
+var slot = document.getElementById('slot');
+var inTape = document.getElementById('inTape');
+var mode = document.getElementById('mode');
+var counter = document.getElementById('counter');
+var playBtn = document.getElementById('playBtn');
+var stopBtn = document.getElementById('stopBtn');
+var ejectBtn = document.getElementById('ejectBtn');
+var driveBtn = document.getElementById('driveBtn');
+var plaque = document.getElementById('plaque');
+var plaqueTitle = document.getElementById('plaqueTitle');
+var plaqueMeta = document.getElementById('plaqueMeta');
+var search = document.getElementById('search');
+var room = document.getElementById('room');
+var stage = document.getElementById('stage');
+var playerShell = document.getElementById('playerShell');
+var topbar = document.getElementById('topbar');
+var cabinet = document.getElementById('cabinet');
+var pageFooter = document.getElementById('pageFooter');
+var backBtn = document.getElementById('backBtn');
+var fullscreenBtn = document.getElementById('fullscreenBtn');
+var theaterTitle = document.getElementById('theaterTitle');
+var sizeSlider = document.getElementById('sizeSlider');
+var sizeValue = document.getElementById('sizeValue');
+var sizeButtons = Array.prototype.slice.call(document.querySelectorAll('.size-btn'));
+var resizeHandle = document.getElementById('resizeHandle');
+var returnBtn = document.getElementById('returnBtn');
+var insertScene = document.getElementById('insertScene');
+var sceneVcr = document.getElementById('sceneVcr');
+var sceneSlot = document.getElementById('sceneSlot');
+var sceneMode = document.getElementById('sceneMode');
+var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+var current = null;      // tape object in the deck
+var currentBtn = null;   // its spine button
+var busy = false;
+var theater = false;
+var playerScale = 1;
+var tickTimer = null, startedAt = 0, elapsedBefore = 0, running = false;
+
+TAPES.forEach(function(t, i){
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'tape';
+  b.style.setProperty('--c', t.color);
+  b.setAttribute('aria-label', 'Play tape: ' + t.title + ' (' + t.size + ')');
+  b.innerHTML = '<span class="ridges" aria-hidden="true"></span>' +
+    '<span class="label"><span></span></span>' +
+    '<span class="foot">VHS · SP</span>';
+  b.querySelector('.label span').textContent = t.spine;
+  b.querySelector('.label').style.transform = 'rotate(' + ((i % 3) - 1) * 0.9 + 'deg)';
+  b.addEventListener('click', function(){ pick(t, b); });
+  t.btn = b;
+  shelf.appendChild(b);
+});
+
+function fmt(ms){
+  var s = Math.floor(ms / 1000);
+  var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
+  function p(n){ return (n < 10 ? '0' : '') + n; }
+  return h + ':' + p(m) + ':' + p(ss);
+}
+function drawCounter(){
+  var ms = elapsedBefore + (running ? Date.now() - startedAt : 0);
+  counter.textContent = fmt(ms);
+}
+function startCounter(){
+  running = true; startedAt = Date.now();
+  clearInterval(tickTimer); tickTimer = setInterval(drawCounter, 500); drawCounter();
+}
+function pauseCounter(){
+  if (running) elapsedBefore += Date.now() - startedAt;
+  running = false; clearInterval(tickTimer); drawCounter();
+}
+function resetCounter(){
+  running = false; elapsedBefore = 0; clearInterval(tickTimer);
+  counter.innerHTML = '<span class="clock-blink">12:00</span>';
+}
+
+function clamp(n, lo, hi){ return Math.max(lo, Math.min(hi, n)); }
+function rectCenter(r){ return {x:r.left + r.width / 2, y:r.top + r.height / 2}; }
+function wait(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
+function animationDone(anim){
+  if (!anim || !anim.finished) return Promise.resolve();
+  return anim.finished.catch(function(){});
+}
+function transformForPoint(roomRect, origin, point, scale, target){
+  var tx = target.x - (roomRect.left + origin.x + scale * (point.x - origin.x));
+  var ty = target.y - (roomRect.top + origin.y + scale * (point.y - origin.y));
+  return 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')';
+}
+function resetRoomCamera(){
+  if (room.getAnimations) room.getAnimations().forEach(function(a){ a.cancel(); });
+  room.style.transform = '';
+  room.style.transformOrigin = '';
+  document.body.classList.remove('camera-moving');
+}
+function setPlayerScale(scale){
+  playerScale = clamp(scale, .45, 1);
+  stage.style.setProperty('--player-scale', playerScale);
+  sizeSlider.value = Math.round(playerScale * 100);
+  sizeValue.textContent = Math.round(playerScale * 100) + '%';
+  sizeButtons.forEach(function(btn){
+    btn.setAttribute('aria-pressed', Math.abs(parseFloat(btn.getAttribute('data-scale')) - playerScale) < .005 ? 'true' : 'false');
+  });
+}
+function updateReturnPill(){
+  returnBtn.hidden = !(current && !theater && !busy);
+}
+function setBackgroundInert(on){
+  [topbar, cabinet, pageFooter].forEach(function(el){
+    if ('inert' in el) el.inert = on;
+    if (on) el.setAttribute('aria-hidden', 'true');
+    else el.removeAttribute('aria-hidden');
+  });
+}
+function enterTheater(fromRect, animate){
+  if (theater) return Promise.resolve();
+  theater = true;
+  document.body.classList.add('theater');
+  setBackgroundInert(true);
+  updateReturnPill();
+  stage.scrollTop = 0;
+  var finalRect = playerShell.getBoundingClientRect();
+  stage.focus({preventScroll:true});
+  if (reduced || !animate || !fromRect || !playerShell.animate || !finalRect.width) return Promise.resolve();
+  var fromCenter = rectCenter(fromRect), finalCenter = rectCenter(finalRect);
+  var scale = clamp(fromRect.width / finalRect.width, .2, 1.6);
+  var anim = playerShell.animate([
+    {transform:'translate(' + (fromCenter.x - finalCenter.x) + 'px,' + (fromCenter.y - finalCenter.y) + 'px) scale(' + scale + ')', opacity:.9},
+    {transform:'translate(0px,0px) scale(1)', opacity:1}
+  ], {duration:680, easing:'cubic-bezier(.22,.8,.25,1)'});
+  return animationDone(anim);
+}
+function exitTheater(animate){
+  if (!theater) return Promise.resolve();
+  var fromRect = playerShell.getBoundingClientRect();
+  var leaveFullscreen = null;
+  if (document.fullscreenElement === stage && document.exitFullscreen) {
+    try { leaveFullscreen = document.exitFullscreen(); } catch (e) { leaveFullscreen = null; }
+  }
+  return Promise.resolve(leaveFullscreen).catch(function(){}).then(function(){
+    theater = false;
+    document.body.classList.remove('theater');
+    setBackgroundInert(false);
+    updateReturnPill();
+    var toRect = stage.getBoundingClientRect();
+    if (reduced || !animate || !stage.animate || !toRect.width) return null;
+    var fromCenter = rectCenter(fromRect), toCenter = rectCenter(toRect);
+    var scale = clamp(fromRect.width / toRect.width, .35, 2.4);
+    var anim = stage.animate([
+      {transform:'translate(' + (fromCenter.x - toCenter.x) + 'px,' + (fromCenter.y - toCenter.y) + 'px) scale(' + scale + ')', opacity:.92},
+      {transform:'translate(0px,0px) scale(1)', opacity:1}
+    ], {duration:560, easing:'cubic-bezier(.22,.8,.25,1)'});
+    return animationDone(anim);
+  });
+}
+function makeFlyer(tape, left, top, width, height, direction){
+  var flyer = document.createElement('div');
+  flyer.className = 'flyer flyer-' + (direction || 'in');
+  flyer.innerHTML = '<div class="flabel"></div><div class="window"><div class="reels"><span class="reel"></span><span class="tape-band"></span><span class="reel"></span></div></div><div class="fbase"></div>';
+  flyer.querySelector('.flabel').textContent = tape.spine;
+  flyer.style.left = left + 'px';
+  flyer.style.top = top + 'px';
+  flyer.style.width = width + 'px';
+  flyer.style.height = height + 'px';
+  document.body.appendChild(flyer);
+  return flyer;
+}
+function translateForCenter(center, width, height, startLeft, startTop){
+  return 'translate(' + (center.x - width / 2 - startLeft) + 'px,' + (center.y - height / 2 - startTop) + 'px)';
+}
+
+function resetInsertScene(modeText){
+  insertScene.classList.remove('show','vcr-in','flap-open');
+  sceneMode.textContent = modeText || 'LOAD';
+}
+function cassetteSize(vw){
+  var w = vw > 860 ? Math.min(400, vw * .34) : Math.min(380, vw * .86);
+  return {w:w, h:w * .56};
+}
+
+/* Demo choreography: tape pulls out of the flat stack to the right and
+   becomes a floating cassette, the VCR front panel appears below/right,
+   its entrance flap opens, the cassette slides in, flap closes, then the
+   player takes over the screen. */
+async function cameraFollowCassette(tape, fromBtn){
+  if (reduced || !fromBtn.animate) {
+    loadIntoDeck(tape);
+    enterTheater(null, false);
+    return;
+  }
+  document.body.classList.add('camera-moving');
+  updateReturnPill();
+  var vw = window.innerWidth, vh = window.innerHeight;
+  var tapeRect = fromBtn.getBoundingClientRect();
+  var size = cassetteSize(vw);
+  var floatCenter = {
+    x: vw > 860 ? clamp(vw * .68, tapeRect.right + size.w / 2 + 30, vw - size.w / 2 - 24) : vw / 2,
+    y: Math.max(size.h / 2 + 18, vh * .30)
+  };
+
+  resetInsertScene('LOAD');
+  insertScene.classList.add('show');
+  var flyer = makeFlyer(tape, tapeRect.left, tapeRect.top, tapeRect.width, tapeRect.height);
+  flyer.classList.add('face-on');
+
+  /* camera pushes in and pans right, following the tape out of the stack */
+  if (room.animate) {
+    room.style.transformOrigin = (tapeRect.left + tapeRect.width / 2) + 'px ' + (tapeRect.top + tapeRect.height / 2) + 'px';
+    room.animate([
+      {transform:'translate(0px,0px) scale(1)'},
+      {transform:'translate(-16px,8px) scale(1.045)'}
+    ], {duration:720, easing:'cubic-bezier(.22,.8,.25,1)', fill:'forwards'});
+  }
+
+  /* 1 — pull out of the stack, growing into a proper cassette */
+  var midH = Math.max(tapeRect.height, size.h * .62);
+  var pull = flyer.animate([
+    {transform:'translate(0px,0px) perspective(900px) rotateY(0deg) rotate(0deg)',
+     width:tapeRect.width + 'px', height:tapeRect.height + 'px', offset:0},
+    {transform:translateForCenter(
+        {x:tapeRect.left + tapeRect.width / 2 + 58, y:tapeRect.top + tapeRect.height / 2 - 10},
+        tapeRect.width, midH, tapeRect.left, tapeRect.top) +
+        ' perspective(900px) rotateY(-15deg) rotate(-1.5deg)',
+     width:tapeRect.width + 'px', height:midH + 'px', offset:.38},
+    {transform:translateForCenter(floatCenter, size.w, size.h, tapeRect.left, tapeRect.top) +
+        ' perspective(900px) rotateY(-10deg) rotateX(4deg) rotate(-2deg)',
+     width:size.w + 'px', height:size.h + 'px', offset:1}
+  ], {duration:740, easing:'cubic-bezier(.22,.8,.25,1)', fill:'forwards'});
+  await animationDone(pull);
+
+  /* 2 — VCR front panel appears below/right */
+  insertScene.classList.add('vcr-in');
+  await wait(540);
+  var slotRect = sceneSlot.getBoundingClientRect();
+  var slotCenter = rectCenter(slotRect);
+
+  /* 3 — entrance flap opens first */
+  sceneMode.textContent = 'OPEN';
+  insertScene.classList.add('flap-open');
+  await wait(500);
+
+  /* 4 — cassette moves over the entrance and slides in */
+  var insertW = Math.min(slotRect.width * .94, size.w * 1.18);
+  var hover = {x:slotCenter.x, y:slotRect.top - size.h / 2 - 14};
+  var ins = flyer.animate([
+    {transform:translateForCenter(floatCenter, size.w, size.h, tapeRect.left, tapeRect.top) +
+        ' perspective(900px) rotateY(-10deg) rotateX(4deg) rotate(-2deg)',
+     width:size.w + 'px', height:size.h + 'px', opacity:1, offset:0},
+    {transform:translateForCenter(hover, size.w, size.h, tapeRect.left, tapeRect.top) +
+        ' perspective(900px) rotateY(0deg) rotateX(0deg) rotate(0deg)',
+     width:size.w + 'px', height:size.h + 'px', opacity:1, offset:.5},
+    {transform:translateForCenter({x:slotCenter.x, y:slotCenter.y - 2}, insertW, slotRect.height * .92, tapeRect.left, tapeRect.top),
+     width:insertW + 'px', height:(slotRect.height * .92) + 'px', opacity:1, offset:.86},
+    {transform:translateForCenter({x:slotCenter.x, y:slotCenter.y + 8}, insertW, Math.max(14, slotRect.height * .34), tapeRect.left, tapeRect.top),
+     width:insertW + 'px', height:Math.max(14, slotRect.height * .34) + 'px', opacity:0, offset:1}
+  ], {duration:920, easing:'cubic-bezier(.3,.75,.25,1)', fill:'forwards'});
+  await animationDone(ins);
+
+  /* 5 — flap closes, deck takes the tape, player fills the screen */
+  loadIntoDeck(tape);
+  sceneMode.textContent = '▶ PLAY';
+  insertScene.classList.remove('flap-open');
+  await wait(540);
+  var vcrRect = sceneVcr.getBoundingClientRect();
+  flyer.remove();
+  insertScene.classList.remove('show','vcr-in');
+  resetRoomCamera();
+  enterTheater(vcrRect, true);
+}
+
+function enterPlayerFromShelf(){
+  if (!current || busy || theater) return;
+  busy = true;
+  updateReturnPill();
+  if (reduced || !room.animate) {
+    enterTheater(null, false);
+    busy = false;
+    updateReturnPill();
+    return;
+  }
+  document.body.classList.add('camera-moving');
+  var roomRect = room.getBoundingClientRect();
+  var stageRect = stage.getBoundingClientRect();
+  var stageCenter = rectCenter(stageRect);
+  var stageLocal = {x:stageCenter.x - roomRect.left, y:stageCenter.y - roomRect.top};
+  var target = {x:window.innerWidth / 2, y:window.innerHeight / 2};
+  room.style.transformOrigin = stageLocal.x + 'px ' + stageLocal.y + 'px';
+  var anim = room.animate([
+    {transform:'translate(0px,0px) scale(1)'},
+    {transform:transformForPoint(roomRect, stageLocal, stageLocal, window.innerWidth < 700 ? 1.16 : 1.3, target)}
+  ], {duration:720, easing:'cubic-bezier(.22,.8,.25,1)', fill:'forwards'});
+  animationDone(anim).then(function(){
+    var movedStageRect = stage.getBoundingClientRect();
+    resetRoomCamera();
+    enterTheater(movedStageRect, true);
+    busy = false;
+    updateReturnPill();
+  });
+}
+
+/* Eject, reversed: VCR panel appears, flap opens, cassette comes out,
+   floats back over and settles into its place in the flat stack. */
+async function flyCassetteBack(tape, btn){
+  if (reduced || !btn || !btn.animate) return;
+  var vw = window.innerWidth, vh = window.innerHeight;
+  var size = cassetteSize(vw);
+
+  resetInsertScene('EJECT');
+  insertScene.classList.add('show');
+  await wait(60);
+  insertScene.classList.add('vcr-in');
+  await wait(540);
+
+  var slotRect = sceneSlot.getBoundingClientRect();
+  var slotCenter = rectCenter(slotRect);
+  sceneMode.textContent = 'OPEN';
+  insertScene.classList.add('flap-open');
+  await wait(500);
+
+  var insertW = Math.min(slotRect.width * .94, size.w * 1.18);
+  var startLeft = slotCenter.x - insertW / 2;
+  var startTop = slotCenter.y - 10;
+  var flyer = makeFlyer(tape, startLeft, startTop, insertW, 20, 'out');
+  flyer.classList.add('face-on');
+  var hover = {x:slotCenter.x, y:slotRect.top - size.h / 2 - 14};
+
+  if (room.animate) {
+    room.animate([
+      {transform:'translate(-16px,8px) scale(1.045)'},
+      {transform:'translate(0px,0px) scale(1)'}
+    ], {duration:1500, easing:'cubic-bezier(.22,.8,.25,1)', fill:'forwards'});
+  }
+
+  /* cassette emerges from the entrance */
+  var emerge = flyer.animate([
+    {transform:'translate(0px,0px)', width:insertW + 'px', height:'20px', opacity:.95, offset:0},
+    {transform:translateForCenter({x:slotCenter.x, y:slotCenter.y - size.h * .28}, size.w, size.h * .8, startLeft, startTop) +
+        ' perspective(900px) rotateY(-6deg) rotate(1.5deg)',
+     width:size.w + 'px', height:(size.h * .8) + 'px', opacity:1, offset:.55},
+    {transform:translateForCenter(hover, size.w, size.h, startLeft, startTop) +
+        ' perspective(900px) rotateY(-10deg) rotateX(4deg) rotate(-2deg)',
+     width:size.w + 'px', height:size.h + 'px', opacity:1, offset:1}
+  ], {duration:760, easing:'cubic-bezier(.22,.8,.25,1)', fill:'forwards'});
+  await animationDone(emerge);
+
+  /* flap closes behind it */
+  sceneMode.textContent = 'STOP';
+  insertScene.classList.remove('flap-open');
+
+  /* float back to the stack and settle into its slot */
+  var btnRect = btn.getBoundingClientRect();
+  var shelfRect = shelf.getBoundingClientRect();
+  var targetRect = (!btn.hidden && btnRect.width > 0) ? btnRect : shelfRect;
+  var targetCenter = rectCenter(targetRect);
+  var endW = targetRect === btnRect ? btnRect.width : Math.min(320, shelfRect.width * .8);
+  var endH = targetRect === btnRect ? btnRect.height : 56;
+  var midCenter = {
+    x:(hover.x + targetCenter.x) / 2,
+    y:Math.max(size.h / 2 + 16, Math.min(hover.y, targetCenter.y) - 40)
+  };
+  var back = flyer.animate([
+    {transform:translateForCenter(hover, size.w, size.h, startLeft, startTop) +
+        ' perspective(900px) rotateY(-10deg) rotateX(4deg) rotate(-2deg)',
+     width:size.w + 'px', height:size.h + 'px', opacity:1, offset:0},
+    {transform:translateForCenter(midCenter, size.w * .9, size.h * .9, startLeft, startTop) +
+        ' perspective(900px) rotateY(-8deg) rotate(-1deg)',
+     width:(size.w * .9) + 'px', height:(size.h * .9) + 'px', opacity:1, offset:.45},
+    {transform:translateForCenter(targetCenter, endW, endH, startLeft, startTop) +
+        ' perspective(900px) rotateY(0deg) rotate(0deg)',
+     width:endW + 'px', height:endH + 'px', opacity:0, offset:1}
+  ], {duration:820, easing:'cubic-bezier(.3,.75,.25,1)', fill:'forwards'});
+  await animationDone(back);
+
+  flyer.remove();
+  insertScene.classList.remove('show','vcr-in');
+  resetRoomCamera();
+}
+
+function loadIntoDeck(tape){
+  current = tape;
+  vcr.classList.remove('loading');
+  vcr.classList.add('loaded');
+  inTape.textContent = tape.spine.toUpperCase();
+  mode.textContent = '▶ PLAY';
+  blueText.innerHTML = 'Loading tape…<br>tracking<span class="blink">_</span>';
+  screen.classList.remove('playing');
+  player.src = 'https://drive.google.com/file/d/' + tape.id + '/preview';
+  player.onload = function(){ if (current === tape) screen.classList.add('playing'); };
+  // Drive preview can be slow; reveal the frame even if onload is shy.
+  setTimeout(function(){ if (current === tape) screen.classList.add('playing'); }, 2600);
+  playBtn.disabled = false; stopBtn.disabled = false; ejectBtn.disabled = false;
+  driveBtn.hidden = false;
+  driveBtn.href = 'https://drive.google.com/file/d/' + tape.id + '/view';
+  plaque.classList.add('show');
+  plaqueTitle.textContent = tape.title;
+  plaqueMeta.textContent = 'H.265 MP4 viewing copy · ' + tape.size + ' · private Drive folder';
+  theaterTitle.textContent = tape.spine;
+  theaterTitle.title = tape.title;
+  elapsedBefore = 0; startCounter();
+  updateReturnPill();
+}
+
+function pick(tape, btn){
+  if (busy) return;
+  if (current === tape) {
+    enterPlayerFromShelf();
+    return;
+  }
+  busy = true;
+  updateReturnPill();
+  if (currentBtn) currentBtn.classList.remove('pulled');
+  currentBtn = btn;
+  btn.classList.add('pulled');
+  shelf.classList.add('has-pick');
+  mode.textContent = 'LOAD';
+  vcr.classList.add('loading');
+  vcr.classList.remove('loaded');
+  player.removeAttribute('src');
+  screen.classList.remove('playing');
+  blueText.innerHTML = 'Loading tape…<br>tracking<span class="blink">_</span>';
+  playBtn.disabled = true; stopBtn.disabled = true; ejectBtn.disabled = true;
+  driveBtn.hidden = true;
+  pauseCounter();
+
+  var start = theater ? exitTheater(false) : Promise.resolve();
+  start.then(function(){
+    return cameraFollowCassette(tape, btn);
+  }).then(function(){
+    busy = false;
+    updateReturnPill();
+  }).catch(function(){
+    resetInsertScene('LOAD');
+    resetRoomCamera();
+    if (current !== tape) loadIntoDeck(tape);
+    enterTheater(null, false);
+    busy = false;
+    updateReturnPill();
+  });
+}
+
+playBtn.addEventListener('click', function(){
+  if (!current) return;
+  mode.textContent = '▶ PLAY';
+  screen.classList.add('playing');
+  if (!player.src) player.src = 'https://drive.google.com/file/d/' + current.id + '/preview';
+  startCounter();
+});
+stopBtn.addEventListener('click', function(){
+  if (!current) return;
+  mode.textContent = '■ STOP';
+  pauseCounter();
+  player.removeAttribute('src');
+  screen.classList.remove('playing');
+  blueText.innerHTML = 'Stopped. Tape still in the deck —<br>press PLAY to watch again<span class="blink">_</span>';
+});
+ejectBtn.addEventListener('click', function(){
+  if (!current || busy) return;
+  busy = true;
+  updateReturnPill();
+  var tape = current;
+  var btn = currentBtn;
+  mode.textContent = 'EJECT';
+  vcr.classList.remove('loaded');
+  vcr.classList.add('loading');
+  player.removeAttribute('src');
+  screen.classList.remove('playing');
+  blueText.innerHTML = 'Ejecting tape…<br>rewinding<span class="blink">_</span>';
+  playBtn.disabled = true; stopBtn.disabled = true; ejectBtn.disabled = true;
+  driveBtn.hidden = true;
+  plaque.classList.remove('show');
+  pauseCounter();
+
+  var leave = theater ? exitTheater(true) : Promise.resolve();
+  leave.then(function(){
+    return flyCassetteBack(tape, btn);
+  }).then(function(){
+    current = null;
+    if (btn) btn.classList.remove('pulled');
+    currentBtn = null;
+    shelf.classList.remove('has-pick');
+    vcr.classList.remove('loading');
+    inTape.textContent = 'VHS · HI-FI';
+    mode.textContent = 'STOP';
+    blueText.innerHTML = 'No tape in the deck.<br>Pick one off the shelf<span class="blink">_</span>';
+    theaterTitle.textContent = 'No tape loaded';
+    theaterTitle.removeAttribute('title');
+    resetCounter();
+    busy = false;
+    updateReturnPill();
+    if (btn && !btn.hidden) btn.focus({preventScroll:true});
+    else search.focus({preventScroll:true});
+  }).catch(function(){
+    resetInsertScene('STOP');
+    resetRoomCamera();
+    current = null;
+    if (btn) btn.classList.remove('pulled');
+    currentBtn = null;
+    shelf.classList.remove('has-pick');
+    vcr.classList.remove('loading');
+    mode.textContent = 'STOP';
+    resetCounter();
+    busy = false;
+    updateReturnPill();
+  });
+});
+
+function returnToShelf(){
+  if (!theater || busy) return;
+  busy = true;
+  updateReturnPill();
+  exitTheater(true).then(function(){
+    busy = false;
+    updateReturnPill();
+    if (currentBtn && !currentBtn.hidden) currentBtn.focus({preventScroll:true});
+    else search.focus({preventScroll:true});
+  });
+}
+backBtn.addEventListener('click', returnToShelf);
+returnBtn.addEventListener('click', enterPlayerFromShelf);
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && theater && !document.fullscreenElement) returnToShelf();
+});
+
+sizeButtons.forEach(function(btn){
+  btn.addEventListener('click', function(){
+    setPlayerScale(parseFloat(btn.getAttribute('data-scale')));
+  });
+});
+sizeSlider.addEventListener('input', function(){
+  setPlayerScale(parseInt(sizeSlider.value, 10) / 100);
+});
+fullscreenBtn.addEventListener('click', function(){
+  setPlayerScale(1);
+  if (document.fullscreenElement === stage) {
+    if (document.exitFullscreen) document.exitFullscreen();
+    return;
+  }
+  if (stage.requestFullscreen) {
+    try {
+      var result = stage.requestFullscreen();
+      if (result && result.catch) result.catch(function(){});
+    } catch (e) {}
+  }
+});
+document.addEventListener('fullscreenchange', function(){
+  fullscreenBtn.textContent = document.fullscreenElement === stage ? '⛶ Exit fullscreen' : '⛶ Fullscreen';
+});
+
+var dragState = null;
+resizeHandle.addEventListener('pointerdown', function(e){
+  if (!theater) return;
+  e.preventDefault();
+  var shellWidth = playerShell.getBoundingClientRect().width;
+  dragState = {
+    id:e.pointerId,
+    x:e.clientX,
+    y:e.clientY,
+    scale:playerScale,
+    maxWidth:playerScale > 0 ? shellWidth / playerScale : shellWidth
+  };
+  if (resizeHandle.setPointerCapture) resizeHandle.setPointerCapture(e.pointerId);
+});
+resizeHandle.addEventListener('pointermove', function(e){
+  if (!dragState || e.pointerId !== dragState.id) return;
+  var dx = e.clientX - dragState.x;
+  var dy = e.clientY - dragState.y;
+  var delta = Math.abs(dx) >= Math.abs(dy) ? dx * 2 : dy * 2.6;
+  setPlayerScale(dragState.scale + delta / Math.max(1, dragState.maxWidth));
+});
+function endResizeDrag(e){
+  if (dragState && e.pointerId === dragState.id) dragState = null;
+}
+resizeHandle.addEventListener('pointerup', endResizeDrag);
+resizeHandle.addEventListener('pointercancel', endResizeDrag);
+setPlayerScale(1);
+
+/* search */
+function applySearch(){
+  var q = search.value.trim().toLowerCase();
+  var shown = 0;
+  TAPES.forEach(function(t){
+    var hit = !q || t.title.toLowerCase().indexOf(q) !== -1 || t.spine.toLowerCase().indexOf(q) !== -1;
+    t.btn.hidden = !hit;
+    if (hit) shown++;
+  });
+  empty.classList.toggle('show', shown === 0);
+  count.textContent = q
+    ? shown + ' of 9 tapes match “' + search.value.trim() + '”'
+    : '9 tapes on the shelf';
+}
+search.addEventListener('input', applySearch);
+document.getElementById('clearBtn').addEventListener('click', function(){
+  search.value = ''; applySearch(); search.focus();
+});
+document.getElementById('searchForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var first = TAPES.filter(function(t){ return !t.btn.hidden; })[0];
+  if (first) pick(first, first.btn);
+});
+</script>
+</body>
+</html>
