@@ -4,25 +4,64 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%}
 body{min-height:100vh;overflow:hidden;background:radial-gradient(circle at 50% 50%,#1e3a5f,#020617 72%);color:#f8fafc;font-family:Segoe UI,Arial,sans-serif}
 .stage{position:relative;width:100vw;height:100vh;height:100dvh}
-.ring{position:absolute;left:50%;top:50%;width:min(88vmin,880px);height:min(88vmin,880px);transform:translate(-50%,-50%);border:2px dashed #33415588;border-radius:50%}
-.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(34vmin,320px);height:min(34vmin,320px);border-radius:50%;background:#0f172acc;border:3px solid #38bdf8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;box-shadow:0 0 70px #0ea5e955;z-index:3}
-.center img{width:38%;height:auto;border-radius:50%;border:3px solid #e2e8f0}
-.center h1{margin:10px 0 2px;font-size:clamp(18px,3.2vmin,30px);line-height:1.15}
-.center p{margin:0;color:#94a3b8;font-size:clamp(11px,1.7vmin,15px)}
-.card{position:absolute;left:50%;top:50%;width:min(30vmin,250px);min-height:min(34vmin,280px);margin:calc(min(34vmin,280px)/-2) 0 0 calc(min(30vmin,250px)/-2);padding:14px;border-radius:18px;background:#0f172ae6;border:3px solid var(--c);color:inherit;text-decoration:none;transform:rotate(var(--a)) translateY(calc(min(44vmin,440px)*-1)) rotate(calc(var(--a)*-1));transition:transform .3s,box-shadow .3s;z-index:2}
-.card:hover,.card:focus{transform:rotate(var(--a)) translateY(calc(min(44vmin,440px)*-1)) rotate(calc(var(--a)*-1)) scale(1.08);box-shadow:0 24px 60px #000d;z-index:5;outline:none}
-.card img{width:100%;height:auto;border-radius:10px;display:block}
-.card h2{margin:10px 0 4px;font-size:clamp(15px,2.3vmin,21px)}
-.card p{margin:0;color:#cbd5e1;font-size:clamp(11px,1.7vmin,14px);line-height:1.45}
-.card span{color:#93c5fd;font-size:13px}
-footer{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#64748b;font-size:12px;z-index:1}
-@media(max-width:700px){body{overflow:auto}.stage{height:auto;min-height:100dvh;padding:24px 16px 48px;display:grid;gap:16px;justify-items:center}.ring{display:none}.center,.card{position:static;transform:none;margin:0}.center{width:260px;height:260px}.card{width:min(92vw,340px);min-height:0}.card:hover{transform:scale(1.02)}}
-</style></head><body><main class="stage"><div class="ring"></div>
+.ring{position:absolute;left:50%;top:50%;width:min(62vmin,680px);height:min(62vmin,680px);transform:translate(-50%,-50%);border:2px dashed #33415588;border-radius:50%}
+.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(28vmin,280px);height:min(28vmin,280px);border-radius:50%;background:#0f172acc;border:3px solid #38bdf8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;box-shadow:0 0 70px #0ea5e955;z-index:3}
+.center img{width:34%;border-radius:50%;border:3px solid #e2e8f0}
+.center h1{margin:8px 0 2px;font-size:clamp(16px,2.8vmin,28px);line-height:1.15}
+.center p{margin:0;color:#94a3b8;font-size:clamp(10px,1.5vmin,14px)}
+.card{position:absolute;left:50%;top:50%;width:min(23vmin,220px);height:min(29vmin,270px);margin:calc(min(29vmin,270px)/-2) 0 0 calc(min(23vmin,220px)/-2);padding:11px;border-radius:16px;background:#0f172ae6;border:3px solid var(--c);color:inherit;text-decoration:none;transform:rotate(var(--a)) translateY(calc(min(31vmin,340px)*-1)) rotate(calc(var(--a)*-1));transition:transform .3s,box-shadow .3s;z-index:2;overflow:hidden}
+.card:hover,.card:focus{transform:rotate(var(--a)) translateY(calc(min(31vmin,340px)*-1)) rotate(calc(var(--a)*-1)) scale(1.09);box-shadow:0 24px 60px #000d;z-index:5;outline:none}
+.card img{width:100%;border-radius:9px;display:block}
+.card h2{margin:8px 0 3px;font-size:clamp(13px,2vmin,19px)}
+.card p{margin:0;color:#cbd5e1;font-size:clamp(10px,1.45vmin,13px);line-height:1.4}
+.card span{color:#93c5fd;font-size:12px}
+.continue{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:#172554ee}
+.continue b{font-size:clamp(16px,2.4vmin,22px)}
+.toggle{position:absolute;top:14px;right:14px;z-index:10;background:#0f172a;color:#e2e8f0;border:2px solid #38bdf8;border-radius:999px;padding:9px 16px;cursor:pointer;font-size:14px}
+.toggle:hover{background:#1e3a5f}
+footer{position:absolute;left:0;right:0;bottom:8px;text-align:center;color:#64748b;font-size:12px;z-index:1}
+/* VHS cabinet */
+#vhs{display:none;height:100dvh;padding:56px 4vw 40px;background:linear-gradient(#2b1a12,#120a06)}
+#vhs h1{text-align:center;margin:0 0 18px;font-size:clamp(20px,3.4vmin,34px)}
+.cabinet{max-width:980px;margin:auto;background:#3b2416;border:8px solid #1f120a;border-radius:10px;padding:22px 22px 8px;box-shadow:inset 0 0 60px #000}
+.shelf{display:flex;gap:10px;justify-content:center;align-items:flex-end;border-bottom:14px solid #1f120a;padding:0 6px}
+.tape{width:min(11vw,92px);height:min(42vmin,330px);border:3px solid #000;border-radius:5px 5px 0 0;background:linear-gradient(90deg,#111,var(--c) 18%,#111 90%);color:#fff;cursor:pointer;writing-mode:vertical-rl;padding:14px 8px;font-weight:700;font-size:clamp(12px,1.8vmin,17px);transition:transform .35s}
+.tape:hover{transform:translateY(-18px)}
+.vcr{max-width:680px;margin:28px auto 0;background:#111827;border:3px solid #374151;border-radius:12px;padding:18px;text-align:center}
+.slot{height:26px;background:#000;border:2px inset #4b5563;border-radius:4px;margin:10px 0;position:relative;overflow:hidden}
+.slot i{position:absolute;inset:3px 40% 3px 3px;background:var(--c,#38bdf8);transform:translateX(-110%);transition:transform 1s}
+.slot.play i{transform:none}
+#now{color:#93c5fd;min-height:20px}
+@media(max-width:700px){body{overflow:auto}.stage{height:auto;min-height:100dvh;padding:64px 16px 48px;display:grid;gap:16px;justify-items:center}.ring{display:none}.center,.card{position:static;transform:none;margin:0}.center{width:250px;height:250px}.card{width:min(92vw,330px);height:auto}.card:hover{transform:scale(1.02)}.tape{height:240px}}
+</style></head><body>
+<button class="toggle" id="toggle">📼 VHS cabinet view</button>
+<main class="stage" id="ringView"><div class="ring"></div>
 <div class="center"><img src="https://github.com/SumChenn-Dev.png" alt="Sumant Chennupati"><h1>Sumant Chennupati</h1><p>Electrical Engineering · UF 2026<br>Hardware · CAD · Local-first tools</p></div>
 <a class="card" style="--a:0deg;--c:#22c55e" href="https://github.com/SumChenn-Dev/health-rpg-motion-public"><img src="https://raw.githubusercontent.com/SumChenn-Dev/SumChenn-Dev/main/assets/health-rpg-motion-public.svg" alt=""><h2>Health RPG Motion</h2><p>Kinect + MediaPipe rehab pose tracking, built during foot-surgery recovery.</p><span>View repo →</span></a>
-<a class="card" style="--a:72deg;--c:#38bdf8" href="https://github.com/SumChenn-Dev/health-rpg-public"><img src="https://raw.githubusercontent.com/SumChenn-Dev/SumChenn-Dev/main/assets/health-rpg-public.svg" alt=""><h2>Health RPG</h2><p>Local health hub: Fitbit, Apple Health, Bluetooth scale, PWA dashboard.</p><span>View repo →</span></a>
-<a class="card" style="--a:144deg;--c:#f59e0b" href="https://github.com/SumChenn-Dev/mini-camera-panhead-pico-public"><img src="https://raw.githubusercontent.com/SumChenn-Dev/SumChenn-Dev/main/assets/mini-camera-panhead-pico-public.svg" alt=""><h2>Pico Pan Head</h2><p>Raspberry Pi Pico joystick/servo camera mount with LCD, 14 iterations.</p><span>View repo →</span></a>
-<a class="card" style="--a:216deg;--c:#a78bfa" href="https://github.com/SumChenn-Dev/camera-exploration-lab"><img src="https://raw.githubusercontent.com/SumChenn-Dev/SumChenn-Dev/main/assets/camera-exploration-lab.svg" alt=""><h2>Camera Lab</h2><p>Offline-first Linux camera experiments, reproducible recording/analysis.</p><span>View repo →</span></a>
-<a class="card" style="--a:288deg;--c:#f472b6" href="https://github.com/SumChenn-Dev/vhs-archival-pipeline-public"><img src="https://raw.githubusercontent.com/SumChenn-Dev/SumChenn-Dev/main/assets/vhs-archival-pipeline-public.svg" alt=""><h2>VHS Pipeline</h2><p>Family-tape digitization, every encode measured with SSIM/PSNR.</p><span>View repo →</span></a>
+<a class="card" style="--a:60deg;--c:#38bdf8" href="https://github.com/SumChenn-Dev/health-rpg-public"><img src="https://raw.githubusercontent.com/SumChenn-Dev/SumChenn-Dev/main/assets/health-rpg-public.svg" alt=""><h2>Health RPG</h2><p>Local health hub: Fitbit, Apple Health, Bluetooth scale, PWA dashboard.</p><span>View repo →</span></a>
+<a class="card" style="--a:120deg;--c:#f59e0b" href="https://github.com/SumChenn-Dev/mini-camera-panhead-pico-public"><img src="https://raw.githubusercontent.com/SumChenn-Dev/SumChenn-Dev/main/assets/mini-camera-panhead-pico-public.svg" alt=""><h2>Pico Pan Head</h2><p>Raspberry Pi Pico joystick/servo camera mount with LCD, 14 iterations.</p><span>View repo →</span></a>
+<a class="card continue" style="--a:180deg;--c:#e2e8f0" href="https://github.com/SumChenn-Dev"><b>Continue →</b><p>View all projects<br>on GitHub profile</p></a>
+<a class="card" style="--a:240deg;--c:#a78bfa" href="https://github.com/SumChenn-Dev/camera-exploration-lab"><img src="https://raw.githubusercontent.com/SumChenn-Dev/SumChenn-Dev/main/assets/camera-exploration-lab.svg" alt=""><h2>Camera Lab</h2><p>Offline-first Linux camera experiments, reproducible recording/analysis.</p><span>View repo →</span></a>
+<a class="card" style="--a:300deg;--c:#f472b6" href="https://github.com/SumChenn-Dev/vhs-archival-pipeline-public"><img src="https://raw.githubusercontent.com/SumChenn-Dev/SumChenn-Dev/main/assets/vhs-archival-pipeline-public.svg" alt=""><h2>VHS Pipeline</h2><p>Family-tape digitization, every encode measured with SSIM/PSNR.</p><span>View repo →</span></a>
 <footer>Built by Sumant Chennupati (@SumChenn-Dev) — credit/tag me if you use this work.</footer>
-</main></body></html>
+</main>
+<section id="vhs"><h1>📼 Sum's Tape Cabinet — pick a tape, press play</h1>
+<div class="cabinet"><div class="shelf" id="shelf"></div></div>
+<div class="vcr"><b>VCR</b><div class="slot" id="slot"><i></i></div><div id="now">Insert tape…</div></div>
+</section>
+<script>
+const projects=[
+["Health RPG Motion","#22c55e","https://github.com/SumChenn-Dev/health-rpg-motion-public"],
+["Health RPG","#38bdf8","https://github.com/SumChenn-Dev/health-rpg-public"],
+["Pico Pan Head","#f59e0b","https://github.com/SumChenn-Dev/mini-camera-panhead-pico-public"],
+["Camera Lab","#a78bfa","https://github.com/SumChenn-Dev/camera-exploration-lab"],
+["VHS Pipeline","#f472b6","https://github.com/SumChenn-Dev/vhs-archival-pipeline-public"],
+["All Projects →","#e2e8f0","https://github.com/SumChenn-Dev"]];
+const shelf=document.getElementById('shelf'),slot=document.getElementById('slot'),now=document.getElementById('now');
+projects.forEach(([name,color,url])=>{
+ const b=document.createElement('button');b.className='tape';b.style.setProperty('--c',color);b.textContent=name;
+ b.onclick=()=>{slot.style.setProperty('--c',color);slot.classList.remove('play');void slot.offsetWidth;slot.classList.add('play');now.textContent='▶ Playing: '+name+' …';setTimeout(()=>location.href=url,1400)};
+ shelf.appendChild(b)});
+const ring=document.getElementById('ringView'),vhs=document.getElementById('vhs'),tg=document.getElementById('toggle');
+tg.onclick=()=>{const show=vhs.style.display!=='block';vhs.style.display=show?'block':'none';ring.style.display=show?'none':'block';tg.textContent=show?'◉ Ring view':'📼 VHS cabinet view'};
+</script></body></html>
