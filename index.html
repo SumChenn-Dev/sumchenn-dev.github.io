@@ -1,9 +1,28 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sumant Chennupati — Projects</title><style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 120%,#1e3a5f,#020617 65%);color:#f8fafc;font-family:Segoe UI,Arial,sans-serif;overflow-x:hidden}
-header{text-align:center;padding:48px 20px 0}h1{margin:0;font-size:clamp(32px,6vw,56px)}header p{color:#94a3b8}
-.fan{position:relative;height:560px;max-width:1100px;margin:0 auto}
-.card{position:absolute;left:50%;bottom:-40px;width:230px;height:330px;margin-left:-115px;padding:28px;border-radius:20px;background:#0f172acc;border:3px solid var(--c);color:inherit;text-decoration:none;transform-origin:50% 115%;transform:rotate(var(--a));transition:transform .35s,box-shadow .35s;backdrop-filter:blur(6px)}
-.card:hover,.card:focus{transform:rotate(var(--a)) translateY(-46px) scale(1.05);box-shadow:0 24px 60px #000c;z-index:5}
-.dot{display:block;width:54px;height:54px;border-radius:50%;background:var(--c)}.card h2{font-size:24px}.card p{color:#cbd5e1;line-height:1.5}.card span:last-child{color:#93c5fd}
-footer{text-align:center;color:#64748b;padding:20px}@media(max-width:700px){.fan{height:auto;display:grid;gap:16px;padding:24px}.card{position:static;margin:0;width:auto;height:auto;transform:none}.card:hover{transform:translateY(-4px)}}
-</style></head><body><header><h1>Sumant Chennupati</h1><p>Electrical engineering · hardware · local-first tools — pick a card</p></header><main class="fan"><a class="card" style="--a:-27deg;--c:#0e7c66" href="https://github.com/SumChenn-Dev/health-rpg-motion-public"><span class="dot"></span><h2>Health RPG Motion</h2><p>Kinect pose tracking<br>for rehab exercise</p><span>View project →</span></a><a class="card" style="--a:-9deg;--c:#2563eb" href="https://github.com/SumChenn-Dev/health-rpg-public"><span class="dot"></span><h2>Health RPG</h2><p>Local health journal<br>+ home hub</p><span>View project →</span></a><a class="card" style="--a:9deg;--c:#7c3aed" href="https://github.com/SumChenn-Dev/camera-exploration-lab"><span class="dot"></span><h2>Camera Lab</h2><p>Offline camera<br>experiments</p><span>View project →</span></a><a class="card" style="--a:27deg;--c:#b45309" href="https://github.com/SumChenn-Dev/vhs-archival-pipeline-public"><span class="dot"></span><h2>VHS Pipeline</h2><p>Measured archival<br>video encodes</p><span>View project →</span></a></main><footer>Built by Sumant Chennupati (@SumChenn-Dev) — credit/tag me if you use this work.</footer></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sumant Chennupati — Projects</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{min-height:100vh;overflow:hidden;background:radial-gradient(circle at 50% 50%,#1e3a5f,#020617 72%);color:#f8fafc;font-family:Segoe UI,Arial,sans-serif}
+.stage{position:relative;width:100vw;height:100vh;height:100dvh}
+.ring{position:absolute;left:50%;top:50%;width:min(88vmin,880px);height:min(88vmin,880px);transform:translate(-50%,-50%);border:2px dashed #33415588;border-radius:50%}
+.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(34vmin,320px);height:min(34vmin,320px);border-radius:50%;background:#0f172acc;border:3px solid #38bdf8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;box-shadow:0 0 70px #0ea5e955;z-index:3}
+.center img{width:38%;height:auto;border-radius:50%;border:3px solid #e2e8f0}
+.center h1{margin:10px 0 2px;font-size:clamp(18px,3.2vmin,30px);line-height:1.15}
+.center p{margin:0;color:#94a3b8;font-size:clamp(11px,1.7vmin,15px)}
+.card{position:absolute;left:50%;top:50%;width:min(30vmin,250px);min-height:min(34vmin,280px);margin:calc(min(34vmin,280px)/-2) 0 0 calc(min(30vmin,250px)/-2);padding:14px;border-radius:18px;background:#0f172ae6;border:3px solid var(--c);color:inherit;text-decoration:none;transform:rotate(var(--a)) translateY(calc(min(44vmin,440px)*-1)) rotate(calc(var(--a)*-1));transition:transform .3s,box-shadow .3s;z-index:2}
+.card:hover,.card:focus{transform:rotate(var(--a)) translateY(calc(min(44vmin,440px)*-1)) rotate(calc(var(--a)*-1)) scale(1.08);box-shadow:0 24px 60px #000d;z-index:5;outline:none}
+.card img{width:100%;height:auto;border-radius:10px;display:block}
+.card h2{margin:10px 0 4px;font-size:clamp(15px,2.3vmin,21px)}
+.card p{margin:0;color:#cbd5e1;font-size:clamp(11px,1.7vmin,14px);line-height:1.45}
+.card span{color:#93c5fd;font-size:13px}
+footer{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#64748b;font-size:12px;z-index:1}
+@media(max-width:700px){body{overflow:auto}.stage{height:auto;min-height:100dvh;padding:24px 16px 48px;display:grid;gap:16px;justify-items:center}.ring{display:none}.center,.card{position:static;transform:none;margin:0}.center{width:260px;height:260px}.card{width:min(92vw,340px);min-height:0}.card:hover{transform:scale(1.02)}}
+</style></head><body><main class="stage"><div class="ring"></div>
+<div class="center"><img src="https://github.com/SumChenn-Dev.png" alt="Sumant Chennupati"><h1>Sumant Chennupati</h1><p>Electrical Engineering · UF 2026<br>Hardware · CAD · Local-first tools</p></div>
+<a class="card" style="--a:0deg;--c:#22c55e" href="https://github.com/SumChenn-Dev/health-rpg-motion-public"><img src="https://raw.githubusercontent.com/SumChenn-Dev/SumChenn-Dev/main/assets/health-rpg-motion-public.svg" alt=""><h2>Health RPG Motion</h2><p>Kinect + MediaPipe rehab pose tracking, built during foot-surgery recovery.</p><span>View repo →</span></a>
+<a class="card" style="--a:72deg;--c:#38bdf8" href="https://github.com/SumChenn-Dev/health-rpg-public"><img src="https://raw.githubusercontent.com/SumChenn-Dev/SumChenn-Dev/main/assets/health-rpg-public.svg" alt=""><h2>Health RPG</h2><p>Local health hub: Fitbit, Apple Health, Bluetooth scale, PWA dashboard.</p><span>View repo →</span></a>
+<a class="card" style="--a:144deg;--c:#f59e0b" href="https://github.com/SumChenn-Dev/mini-camera-panhead-pico-public"><img src="https://raw.githubusercontent.com/SumChenn-Dev/SumChenn-Dev/main/assets/mini-camera-panhead-pico-public.svg" alt=""><h2>Pico Pan Head</h2><p>Raspberry Pi Pico joystick/servo camera mount with LCD, 14 iterations.</p><span>View repo →</span></a>
+<a class="card" style="--a:216deg;--c:#a78bfa" href="https://github.com/SumChenn-Dev/camera-exploration-lab"><img src="https://raw.githubusercontent.com/SumChenn-Dev/SumChenn-Dev/main/assets/camera-exploration-lab.svg" alt=""><h2>Camera Lab</h2><p>Offline-first Linux camera experiments, reproducible recording/analysis.</p><span>View repo →</span></a>
+<a class="card" style="--a:288deg;--c:#f472b6" href="https://github.com/SumChenn-Dev/vhs-archival-pipeline-public"><img src="https://raw.githubusercontent.com/SumChenn-Dev/SumChenn-Dev/main/assets/vhs-archival-pipeline-public.svg" alt=""><h2>VHS Pipeline</h2><p>Family-tape digitization, every encode measured with SSIM/PSNR.</p><span>View repo →</span></a>
+<footer>Built by Sumant Chennupati (@SumChenn-Dev) — credit/tag me if you use this work.</footer>
+</main></body></html>
