@@ -448,16 +448,30 @@
     scrollbar-width:none}
   .hl-track::-webkit-scrollbar{display:none}
   .hl-slide{flex:none;scroll-snap-align:center;scroll-snap-stop:always;
-    width:min(340px,82vw);width:min(340px,82vw,calc((100dvh - 238px)*.67))}
-  .hl-slide .stage-box{width:100%}
+    width:min(340px,82vw);width:min(340px,82vw,calc((100dvh - 238px)*.573))}
+  /* taller than a deck card: more photo, and the stat back fits */
+  .hl-slide .stage-box{width:100%;aspect-ratio:63/110}
   .hl-slide .scene{touch-action:pan-x pan-y}
+  /* Front face: clean photo on top, caption sub-panel below it inside the
+     frame. Nothing overlays the photo — no text, badge, stars, or foil —
+     so the image renders exactly as edited. Holo lives on the frame ring
+     and outer glow only. */
+  .hl-slide .face.front{background:#070b26}
+  .hl-slide .face.front::before,.hl-slide .face.front::after{display:none}
+  .hl-slide .face.front .foil,.hl-slide .face.front .glare,.hl-slide .face.front .sparkle{display:none}
+  .hl-photo{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#000}
   .hl-face-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
     filter:none;mix-blend-mode:normal;opacity:1}
-  /* AstroLog photos render true: no foil/glare/sparkle/scrim/tint over the image.
-     The holo lives on the frame ring and outer glow only. */
-  .hl-slide .face.front{background:#000}
-  .hl-slide .face.front::after{display:none}
-  .hl-slide .face.front .foil,.hl-slide .face.front .glare,.hl-slide .face.front .sparkle{display:none}
+  .hl-caption{flex:none;position:relative;padding:13px 20px 15px;
+    border-top:1px solid rgba(157,165,255,.28);
+    background:
+      radial-gradient(320px 120px at 85% 0%,rgba(83,233,255,.14),transparent 65%),
+      linear-gradient(165deg,#131c4d,#070b26 82%)}
+  .hl-caption-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .hl-caption .t{font-size:1.5rem;font-weight:900;line-height:1.05;letter-spacing:-.01em;min-width:0}
+  .hl-caption .c{color:#cfd4ff;font-size:.98rem;font-weight:700;margin-top:2px;line-height:1.3}
+  .hl-caption .tap{color:var(--faint);font-size:.7rem;font-weight:700;letter-spacing:.12em;
+    text-transform:uppercase;margin-top:8px}
   .hl-frame{position:absolute;inset:0;z-index:6;pointer-events:none;border-radius:26px;padding:3px;
     background:linear-gradient(115deg,#53e9ff,#9d7bff 22%,#ff6fd8 42%,#ffd166 60%,#5df2a6 78%,#53e9ff 100%);
     background-size:250% 250%;background-position:calc(var(--mx,50)*1%) calc(var(--my,50)*1%);
@@ -467,37 +481,40 @@
             mask-composite:exclude}
   .hl-slide .scene::after{box-shadow:0 30px 70px rgba(0,0,0,.55),0 4px 18px rgba(0,0,0,.5),
     0 0 22px rgba(83,233,255,.35),0 0 48px rgba(255,111,216,.22)}
-  .hl-serial{position:absolute;top:20px;left:22px;z-index:3;font-size:.68rem;font-weight:900;
-    letter-spacing:.18em;color:#ffe6ae;background:rgba(5,6,20,.55);border:1px solid rgba(255,209,102,.55);
-    padding:5px 10px;border-radius:999px}
-  .hl-stars{position:absolute;top:20px;right:22px;z-index:3;color:var(--gold);letter-spacing:.12em;
-    font-size:.9rem;text-shadow:0 1px 5px rgba(0,0,0,.9),0 0 12px rgba(255,209,102,.7)}
-  .hl-name{position:absolute;left:22px;right:22px;bottom:20px;z-index:3;pointer-events:none}
-  .hl-name .t{font-size:1.9rem;font-weight:900;line-height:1.02;letter-spacing:-.01em;
-    text-shadow:0 2px 6px rgba(0,0,0,.85),0 0 18px rgba(0,0,0,.65),0 1px 0 rgba(0,0,0,.9)}
-  .hl-name .c{color:#eef0ff;font-size:1.02rem;font-weight:700;margin-top:3px;
-    text-shadow:0 1px 5px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.7)}
-  .hl-name .tap{color:#d6d9f5;font-size:.78rem;font-weight:700;letter-spacing:.1em;
-    text-transform:uppercase;margin-top:9px;
-    text-shadow:0 1px 5px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.7)}
+  .hl-serial{flex:none;font-size:.68rem;font-weight:900;white-space:nowrap;
+    letter-spacing:.16em;color:#ffe6ae;background:rgba(255,209,102,.1);
+    border:1px solid rgba(255,209,102,.55);padding:5px 10px;border-radius:999px}
   .hl-slide .face.back .foil{opacity:.26}
-  .hl-back-rows{display:grid;gap:0;margin:6px 0 14px;position:relative;z-index:2}
-  .hl-row{display:flex;justify-content:space-between;gap:14px;align-items:baseline;
-    padding:10px 0;border-top:1px dashed rgba(255,255,255,.22)}
+  .hl-slide .face.back{padding:17px 22px 13px}
+  .hl-slide .face.back .sub{margin-bottom:6px}
+  .hl-slide .face.back h2{font-size:1.28rem}
+  .hl-slide .face.back .hl-back-common{margin:0 0 2px;font-size:.92rem}
+  /* Capture and Object as two side-by-side stat columns so the whole
+     back — stats, provenance, tap hint — fits the card at phone width. */
+  .hl-stats{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;
+    gap:16px;margin-top:8px}
+  .hl-group{min-width:0}
+  .hl-group h3{margin:0 0 3px;font-size:.68rem;font-weight:900;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--a1);display:flex;align-items:center;gap:8px}
+  .hl-group h3::after{content:"";flex:1;height:1px;background:rgba(157,165,255,.3)}
+  .hl-back-rows{display:grid;gap:0}
+  .hl-row{padding:4px 0;border-top:1px dashed rgba(255,255,255,.16);font-size:.9rem;line-height:1.35}
   .hl-row:first-child{border-top:0}
-  .hl-row .k{color:var(--faint);font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;flex:none}
-  .hl-row .v{font-weight:800;text-align:right}
-  .hl-prov{position:relative;z-index:2;border-radius:14px;padding:14px 16px;margin-bottom:12px;
+  .hl-row .k{display:block;color:var(--faint);font-size:.64rem;font-weight:800;
+    letter-spacing:.15em;text-transform:uppercase}
+  .hl-row .v{display:block;font-weight:800;color:var(--ink);margin-top:2px;overflow-wrap:anywhere}
+  .hl-row .v small{display:block;color:var(--muted);font-weight:600;font-size:.72rem;margin-top:1px}
+  .hl-prov{position:relative;z-index:2;border-radius:14px;padding:9px 13px;margin:9px 0 7px;
     border:1px solid rgba(255,209,102,.55);background:rgba(255,209,102,.1);
-    color:#ffe6ae;font-weight:800;line-height:1.5;font-size:.94rem}
-  .hl-prov small{display:block;color:var(--muted);font-weight:600;margin-top:4px;font-size:.82rem}
+    color:#ffe6ae;font-weight:800;line-height:1.45;font-size:.86rem}
+  .hl-prov small{display:block;color:var(--muted);font-weight:600;margin-top:3px;font-size:.76rem}
   .hl-foot{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 16px 16px;flex-wrap:wrap}
-  .hl-nav{width:52px;height:52px;border-radius:50%;flex:none;font-size:1.25rem;font-weight:900;
+  .hl-nav{width:48px;height:48px;border-radius:50%;flex:none;font-size:1.25rem;font-weight:900;
     border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink)}
   .hl-nav:active{transform:translateY(1px)}
   .hl-nav[disabled]{opacity:.35}
   .hl-dots{display:flex;gap:2px;align-items:center}
-  .hl-dot{width:18px;min-height:44px;border:0;background:transparent;padding:0;display:grid;place-items:center}
+  .hl-dot{width:14px;min-height:44px;border:0;background:transparent;padding:0;display:grid;place-items:center}
   .hl-dot i{width:8px;height:8px;border-radius:50%;background:rgba(167,171,208,.4);display:block;
     transition:transform .25s ease,background .25s ease}
   .hl-dot[aria-current="true"] i{background:var(--gold);transform:scale(1.45)}
@@ -1783,23 +1800,56 @@ var hlBuilt = false, hlStates = [], hlIndex = 0, hlReturnFocus = null;
 var hlGallery = document.getElementById("hl-gallery");
 var hlTrack = document.getElementById("hl-track");
 
+/* Object facts per highlight, same order as ASTRO_HIGHLIGHTS. Distances and
+   sizes are the usual rounded approximations (~). */
+var HL_OBJECTS = [
+  {type:"Emission nebula", con:"Orion", dist:"~1,340 ly", size:"~24 ly across"},
+  {type:"Emission nebula", con:"Orion", dist:"~1,340 ly", size:"~24 ly across"},
+  {type:"Wolf-Rayet bubble nebula", con:"Cygnus", dist:"~5,000 ly", size:"~25 ly across"},
+  {type:"Emission nebula + star cluster", con:"Monoceros", dist:"~5,000 ly", size:"~100 ly across"},
+  {type:"Emission + reflection nebula", con:"Auriga", dist:"~1,300 ly",
+   fact:"Lit by runaway star AE Aurigae"},
+  {type:"Spiral galaxy", con:"Andromeda", dist:"~2.5 million ly", size:"~152,000 ly across"},
+  {type:"Spiral galaxy", con:"Triangulum", dist:"~2.7 million ly", size:"~61,000 ly across"},
+  {type:"Spiral galaxy", con:"Ursa Major", dist:"~21 million ly", size:"~170,000 ly across"},
+  {type:"Interacting spiral galaxies", con:"Canes Venatici", dist:"~23 million ly", size:"~76,000 ly across"},
+  {type:"Supernova remnant (Cygnus Loop)", con:"Cygnus", dist:"~2,400 ly",
+   size:"Loop ~120 ly across", fact:"Exploded ~20,000 years ago"}
+];
+var HL_FILTER_MEANING = {
+  "LP":"dual narrowband light-pollution filter",
+  "IRCUT":"broadband UV/IR-cut filter"
+};
+function hlRow(k, v){
+  return '<div class="hl-row"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>';
+}
 function hlCardHTML(h, i){
-  var rows = '<div class="hl-row"><span class="k">Integration</span><span class="v">'+h.integration+'</span></div>';
-  if(h.filter) rows += '<div class="hl-row"><span class="k">Filter</span><span class="v">'+h.filter+'</span></div>';
-  rows += '<div class="hl-row"><span class="k">Edited</span><span class="v">'+h.edited+'</span></div>';
+  var o = HL_OBJECTS[i];
+  var capture = hlRow("Integration", h.integration);
+  if(h.filter) capture += hlRow("Filter", h.filter
+    + (HL_FILTER_MEANING[h.filter] ? '<small>'+HL_FILTER_MEANING[h.filter]+'</small>' : ''));
+  capture += hlRow("Scope", 'Seestar S50<small>50mm smart telescope</small>');
+  capture += hlRow("Edited", h.edited);
+  var object = hlRow("Type", o.type) + hlRow("Constellation", o.con)
+    + hlRow("Distance", o.dist);
+  if(o.size) object += hlRow("Size", o.size);
+  if(o.fact) object += hlRow("Fun fact", o.fact);
+  var rows = '<div class="hl-stats">'
+    + '<div class="hl-group"><h3>Capture</h3><div class="hl-back-rows">'+capture+'</div></div>'
+    + '<div class="hl-group"><h3>Object</h3><div class="hl-back-rows">'+object+'</div></div></div>';
   return '<div class="hl-slide"><div class="stage-box"><div class="scene"><div class="tilt">'
   +'<div class="card hl-card" tabindex="0" role="button" aria-pressed="false" data-hl="'+i+'"'
   +' aria-label="'+h.target+', '+h.common+' highlight card. Activate to flip for details.">'
   +'<div class="face front">'
-  +'<img class="hl-face-photo" src="'+h.img+'" alt="'+(h.note==="Sum's own edit" ? "Sum's own edited astrophoto" : "Sum's Seestar AI Enhance astrophoto")+' of '+h.target+', the '+h.common+'" loading="lazy" decoding="async" draggable="false">'
-  +'<span class="hl-serial mono">HL '+(i+1)+' / '+ASTRO_HIGHLIGHTS.length+'</span>'
-  +'<span class="hl-stars" aria-hidden="true">★★★★★</span>'
-  +'<div class="hl-name"><div class="t">'+h.target+'</div><div class="c">'+h.common+'</div>'
+  +'<div class="hl-photo"><img class="hl-face-photo" src="'+h.img+'" alt="'+(h.note==="Sum's own edit" ? "Sum's own edited astrophoto" : "Sum's Seestar AI Enhance astrophoto")+' of '+h.target+', the '+h.common+'" loading="lazy" decoding="async" draggable="false"></div>'
+  +'<div class="hl-caption"><div class="hl-caption-top"><div class="t">'+h.target+'</div>'
+  +'<span class="hl-serial mono">HL '+(i+1)+' / '+ASTRO_HIGHLIGHTS.length+'</span></div>'
+  +'<div class="c">'+h.common+'</div>'
   +'<div class="tap">Tap to flip · details inside</div></div>'
   +'<div class="hl-frame" aria-hidden="true"></div></div>'
   +'<div class="face back" hidden><p class="sub">Highlight '+(i+1)+' of '+ASTRO_HIGHLIGHTS.length+'</p>'
-  +'<h2>'+h.target+'</h2><p>'+h.common+'</p>'
-  +'<div class="hl-back-rows">'+rows+'</div>'
+  +'<h2>'+h.target+'</h2><p class="hl-back-common">'+h.common+'</p>'
+  + rows
   +'<div class="hl-prov">'+(h.note==="Sum's own edit" ? "Sum's own edit — no generative AI" : h.note)
   +'<small>'+(h.note==="Sum's own edit" ? "His edit exactly as he made it, cropped and resized for the web only. No color changes, nothing invented." : "Seestar's in-house enhance of Sum's own capture, cropped and resized for the web only. No color changes, nothing invented.")+'</small></div>'
   +'<div class="spacer"></div>'
