@@ -849,33 +849,33 @@ var PROJECTS = [
   art:artUnder,
   moves:[["5,200 Drills","Generated coding drills across 5 language views, with misconception-tagged distractors and review scheduling.","DRILLS"],
          ["Mentor Lenses","Five helpers — Guide, Engineer, Visual, Debugger, Bench — wired in as mentor lenses.","HINT"]],
-  back:"A visual learning notebook in private testing: peel layers, get mentor-lens hints, and drill until it sticks. Still a teaser.",
+  back:"A visual learning notebook in private testing: drag-peel layers, get mentor-lens hints, and drill until it sticks. Still a teaser.",
   points:[["Five helpers:","Guide · Engineer · Visual · Debugger · Bench mentor lenses"],
           ["5,200 drills:","5 language views, misconception-tagged distractors, review scheduling"],
           ["Code Break:","answer leak fixed in all 13 programs; observation-first gating"],
-          ["EE/FE bench:","exact analytic math; audited problems at 99.98% (one error fixed)"],
-          ["Proof:","1,050 automated tests; feedback notepad for his tester"]],
-  tech:["Notebook shell","Mentor lenses","Coding drills","EE/FE bench","1,050 tests"],
+          ["EE/FE bench:","exact analytic math, SPICE cross-checked; audited problems at 99.98% (one error fixed)"],
+          ["Proof:","1,056 automated tests; feedback notepad for his tester"]],
+  tech:["Notebook shell","Mentor lenses","Coding drills","EE/FE bench · SPICE-checked","1,056 tests"],
   caption:"Card 003 — DELVEUNDER. A teaser while it's under testing & development in private testing.",
-  tag:"Peel back the layers of the things around you and watch how they really work — a notebook shell, five mentor lenses, and 5,200 coding drills. Pictures first, textbook walls never.",
+  tag:"Drag-peel the layers of the things around you and watch how they really work — a notebook shell, five mentor lenses, and 5,200 coding drills. Pictures first, textbook walls never.",
   badges:[["Under testing & development","g"],["Teaser only","v"],["Private testing",""]],
   storyIntro:"Most explanations of how things work start with a wall of text. DELVEUNDER (formerly Underpage) starts with a picture you can pull apart.",
   story:[["Curiosity, visual first","Sum learns by seeing and touching. DELVEUNDER is built the same way: diagrams, layers, and things that move when you poke them."],
          ["A notebook, live in private testing","The notebook shell is live in private testing with a friend — pages you flip, experiments you run, and a feedback notepad so the tester can report what confused them, right where it happened."],
          ["Five helpers, 5,200 drills","Guide, Engineer, Visual, Debugger, and Bench are wired in as mentor lenses. Behind them sits a drill engine: 5,200 generated coding drills across 5 language views, wrong answers tagged by misconception, and review scheduling so practice comes back before it fades."],
-         ["Bench lane, honestly audited","The EE/FE bench lane is in development with exact analytic math and independently audited generated problems — 99.98% answer accuracy in audit, the one error fixed. Code Break's answer leak is fixed across all 13 programs, and 1,050 automated tests guard the whole thing."]],
-  features:[["▤","Peel-back layers","Every topic is a stack of layers. Peel one back and the machinery underneath is drawn, labeled, and moving."],
+         ["Bench lane, honestly audited","The EE/FE bench lane is in development with exact analytic math, now cross-checked against a real in-browser SPICE simulation (verified exact on a divider), and independently audited generated problems — 99.98% answer accuracy in audit, the one error fixed. Code Break's answer leak is fixed across all 13 programs, and 1,056 automated tests guard the whole thing."]],
+  features:[["▤","Drag-peel layers","Every topic is a stack of layers. Grab the folded corner and drag it diagonally — it snaps open, keyboard accessible too — and the machinery underneath is drawn, labeled, and moving."],
             ["✎","Notebook shell + feedback notepad","Learn inside a lab notebook, live in private testing — with a feedback notepad so his tester can flag confusion in the moment."],
             ["✦","Five mentor lenses","Guide, Engineer, Visual, Debugger, and Bench: deterministic help through five lenses — the same question always earns the same, explainable hint."],
             ["☰","5,200 coding drills","Generated drills across 5 language views. Distractors are tagged by the misconception they catch, and review scheduling brings drills back before they fade."],
-            ["⚡","EE/FE bench lane","Electrical-engineering and FE-style problems with exact analytic math — independently audited at 99.98% answer accuracy, the one error fixed."],
-            ["✓","Code Break + 1,050 tests","25 Learn · 24 Practice · 13 Code Break. The Code Break answer leak is fixed across all 13 programs with observation-first gating, guarded by 1,050 automated tests."]],
+            ["⚡","EE/FE bench lane","Electrical-engineering and FE-style problems with exact analytic math, cross-checked against a real in-browser SPICE simulation — independently audited at 99.98% answer accuracy, the one error fixed."],
+            ["✓","Code Break + 1,056 tests","25 Learn · 24 Practice · 13 Code Break. The Code Break answer leak is fixed across all 13 programs with observation-first gating, guarded by 1,056 automated tests."]],
   demo:"delveunder",
   demoTitle:"Demo layer peel",
-  demoIntro:"A tiny taste of the idea: drag the slider to peel the cover layer back. <b style='color:var(--gold)'>This is a demo illustration</b>, not the actual app — the real notebook is in private testing.",
+  demoIntro:"A tiny taste of the idea: drag the slider to peel the cover layer back. <b style='color:var(--gold)'>This is a demo illustration</b>, not the actual app — the real notebook, now with a physical drag-peel corner, is in private testing.",
   principle:"DELVEUNDER is <b>under testing & development</b> — this showcase is a teaser on purpose. No public link, no deep internals, just the shape of the idea until Sum says it's ready to open. The current peeled-book mark is a placeholder pending Sum's own drawing, not final branding.",
   foot:["DELVEUNDER is a personal project currently under testing & development, in private testing with a friend.",
-        "Activity counts (25 Learn · 24 Practice · 13 Code Break), 5,200 drills, and 1,050 tests are current build numbers; the peel demo is an illustration, not the real app. The peeled-book mark is placeholder art pending Sum's own drawing."] },
+        "Activity counts (25 Learn · 24 Practice · 13 Code Break), 5,200 drills, and 1,056 tests are current build numbers; the peel demo is an illustration, not the real app. The peeled-book mark is placeholder art pending Sum's own drawing."] },
 
 { id:"vhs", num:"004", repo:"https://github.com/SumChenn-Dev/vhs-archival-pipeline-public", repoLabel:"View repo", theme:"theme-vhs", name:"VHS Archival Pipeline",
   stage:"Archive · Family Tapes", hp:"720×480", hpLabel:"Native NTSC",
@@ -1073,7 +1073,7 @@ function demoDelveUnder(){
   +'<div class="count"><div class="n">25</div><div class="l">Learn</div></div>'
   +'<div class="count"><div class="n">24</div><div class="l">Practice</div></div>'
   +'<div class="count"><div class="n">13</div><div class="l">Code Break</div></div></div>'
-  +'<p class="chart-note">Current activity counts — alongside 5,200 coding drills, five mentor lenses, and 1,050 automated tests. The peel above is a demo of the idea; the real app is in private testing, so no link yet.</p>'
+  +'<p class="chart-note">Current activity counts — alongside 5,200 coding drills, five mentor lenses, and 1,056 automated tests. The peel above is a demo of the idea; the real app is in private testing, so no link yet.</p>'
   +'</div></div></div>';
 }
 
