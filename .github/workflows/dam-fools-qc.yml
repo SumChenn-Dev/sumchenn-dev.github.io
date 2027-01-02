@@ -1,0 +1,34 @@
+# The Dam Fools QC - generic public checks
+name: dam-fools-qc
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  qc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secret-shaped string scan
+        run: |
+          if grep -RInE --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=.github \
+               --include='*.py' --include='*.js' --include='*.ts' --include='*.tsx' \
+               --include='*.json' --include='*.toml' --include='*.sh' --include='*.html' \
+               "(api[_-]?key|secret|password|token)[[:space:]]*[:=][[:space:]]*['\"][^'\"]{16,}['\"]" . \
+               | grep -vE 'test|example|placeholder|changeme|your-|xxx' ; then
+            echo "::error::secret-shaped string found"; exit 1; fi
+          echo "no secret-shaped strings"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Parse HTML pages
+        run: |
+          python - <<'PYEOF'
+          from html.parser import HTMLParser
+          import pathlib, sys
+          pages=list(pathlib.Path('.').rglob('*.html'))
+          assert pages, 'no HTML pages found'
+          for p in pages:
+              HTMLParser().feed(p.read_text(errors='replace'))
+              print('parsed', p)
+          PYEOF
