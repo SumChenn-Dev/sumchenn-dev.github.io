@@ -58,21 +58,38 @@
   .slot{display:flex;flex-direction:column;align-items:center;gap:16px;width:min(360px,100%)}
   .stage-box{position:relative;width:min(360px,92vw);aspect-ratio:63/94}
   .slot.opening .stage-box{overflow:hidden;border-radius:26px}
-  .scene{position:absolute;inset:0;perspective:1400px;z-index:6}
-  .tilt{width:100%;height:100%;transform-style:preserve-3d;will-change:transform;transition:transform .18s ease-out}
+  .scene{position:absolute;inset:0;perspective:1400px;z-index:6;touch-action:pan-y;
+    -webkit-tap-highlight-color:transparent}
+  /* Ground shadow lives on the scene, not the rotating faces: iOS Safari
+     repaints a face's big outer shadow every flip frame, which stutters.
+     It only breathes (scale/opacity) while the card is edge-on. */
+  .scene::after{content:"";position:absolute;inset:0;border-radius:26px;z-index:-1;pointer-events:none;
+    box-shadow:0 30px 70px rgba(0,0,0,.55),0 4px 18px rgba(0,0,0,.5);
+    transition:transform .7s cubic-bezier(.22,1,.36,1),opacity .7s ease}
+  .scene.flipping::after{transform:scale(.93,.985) translateY(8px);opacity:.72}
+  .tilt{width:100%;height:100%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+  .tilt.tilting{will-change:transform}
+  /* Flip is JS-driven (rAF) so face visibility can swap exactly at edge-on:
+     Safari's backface culling fails with blend-mode holo layers inside the
+     faces, letting both faces show through each other mid-flip. */
   .card{position:relative;width:100%;height:100%;transform-style:preserve-3d;
-    transition:transform .85s cubic-bezier(.2,.75,.25,1);cursor:pointer;border-radius:26px}
+    -webkit-transform-style:preserve-3d;cursor:pointer;border-radius:26px}
+  .card.flipping{will-change:transform}
   .card.flipped{transform:rotateY(180deg)}
   .face{position:absolute;inset:0;border-radius:26px;overflow:hidden;
     backface-visibility:hidden;-webkit-backface-visibility:hidden;
     border:1px solid rgba(255,255,255,.28);
-    box-shadow:0 30px 70px rgba(0,0,0,.55),0 4px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
     display:flex;flex-direction:column}
   .face[hidden]{display:none !important}
-  .face.back{transform:rotateY(180deg)}
+  /* tiny translateZ separation so the faces never z-fight at edge-on */
+  .face.front{transform:rotateY(0deg) translateZ(1px)}
+  .face.back{transform:rotateY(180deg) translateZ(1px)}
   .face::before{content:"";position:absolute;inset:10px;border-radius:19px;border:1.5px solid rgba(255,255,255,.34);
     box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);pointer-events:none;z-index:6}
-  .foil,.glare,.sparkle{position:absolute;inset:0;pointer-events:none;z-index:5;border-radius:26px}
+  .foil,.glare,.sparkle{position:absolute;inset:0;pointer-events:none;z-index:5;border-radius:26px;
+    transition:opacity .35s ease}
+  .card.flipping .glare{opacity:.6}
   .foil{background:linear-gradient(115deg,transparent 0%,rgba(255,0,128,.35) 18%,rgba(255,200,0,.35) 34%,rgba(0,255,170,.35) 50%,rgba(0,160,255,.4) 66%,rgba(170,0,255,.35) 82%,transparent 100%);
     background-size:250% 250%;background-position:calc(var(--mx,50)*1%) calc(var(--my,50)*1%);
     mix-blend-mode:color-dodge;opacity:.55}
@@ -198,25 +215,27 @@
   body.mode-cards .slot.sealed .scene{visibility:visible}
   body.mode-cards .slot.sealed .card-actions .when-open{display:inline-block}
   body.mode-cards .slot.sealed .card-actions .when-sealed{display:none}
-  .slot.opening .scene:not(.peek-scene){visibility:visible;animation:pull-card 1.25s cubic-bezier(.2,.8,.3,1) both}
-  .slot.opening .pack-top{animation:tear-top .55s ease-in both;
+  .slot.opening .scene:not(.peek-scene){visibility:visible;will-change:transform;
+    animation:pull-card 1.25s cubic-bezier(.22,1,.36,1) both}
+  .slot.opening .pack-top{animation:tear-top .55s cubic-bezier(.55,0,.85,.36) both;will-change:transform,opacity;
     clip-path:polygon(0 0,100% 0,100% 82%,94% 100%,88% 84%,81% 98%,74% 83%,67% 100%,60% 85%,53% 99%,46% 83%,39% 100%,32% 84%,25% 98%,18% 83%,11% 100%,5% 85%,0 97%)}
-  .slot.opening .pack-body{animation:drop-wrapper .6s ease-in .8s both;
+  .slot.opening .pack-body{animation:drop-wrapper .6s cubic-bezier(.55,0,.85,.36) .8s both;will-change:transform,opacity;
     clip-path:polygon(0 3%,5% 0,11% 4%,18% 1%,25% 5%,32% 1%,39% 4%,46% 0,53% 4%,60% 1%,67% 5%,74% 1%,81% 4%,88% 0,94% 4%,100% 1%,100% 100%,0 100%)}
-  @keyframes tear-top{0%{transform:translate(0,0) rotate(0);opacity:1}
-    35%{transform:translate(14px,-16px) rotate(3deg);opacity:1}
-    100%{transform:translate(90px,-130px) rotate(16deg);opacity:0}}
-  @keyframes pull-card{0%{transform:translateY(58%) scale(.94) rotate(-1.5deg)}
-    55%{transform:translateY(-5%) scale(1.015) rotate(1deg)}
-    78%{transform:translateY(1.5%) scale(.998) rotate(-.4deg)}
-    100%{transform:translateY(0) scale(1) rotate(0)}}
-  @keyframes drop-wrapper{0%{transform:translateY(0) rotate(0);opacity:1}
-    100%{transform:translateY(112%) rotate(-4deg);opacity:0}}
+  @keyframes tear-top{0%{transform:translate3d(0,0,0) rotate(0);opacity:1}
+    35%{transform:translate3d(14px,-16px,0) rotate(3deg);opacity:1}
+    100%{transform:translate3d(90px,-130px,0) rotate(16deg);opacity:0}}
+  @keyframes pull-card{0%{transform:translate3d(0,58%,0) scale(.94) rotate(-1.5deg)}
+    55%{transform:translate3d(0,-5%,0) scale(1.015) rotate(1deg)}
+    78%{transform:translate3d(0,1.5%,0) scale(.998) rotate(-.4deg)}
+    100%{transform:translate3d(0,0,0) scale(1) rotate(0)}}
+  @keyframes drop-wrapper{0%{transform:translate3d(0,0,0) rotate(0);opacity:1}
+    100%{transform:translate3d(0,112%,0) rotate(-4deg);opacity:0}}
   .burst{position:absolute;inset:0;z-index:12;pointer-events:none;overflow:visible}
   .burst i{position:absolute;left:50%;top:16%;width:9px;height:9px;border-radius:2px;opacity:0;
+    will-change:transform,opacity;
     animation:burst-fly .95s cubic-bezier(.15,.8,.4,1) both}
-  @keyframes burst-fly{0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}
-    100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.4);opacity:0}}
+  @keyframes burst-fly{0%{transform:translate3d(0,0,0) rotate(0) scale(1);opacity:1}
+    100%{transform:translate3d(var(--dx),var(--dy),0) rotate(var(--rot)) scale(.4);opacity:0}}
   .slot.opened .pack{display:none}
   /* ---------- Double pack: Health RPG + Motion (001+002) ---------- */
   .slot.pack-hidden{display:none !important}
@@ -239,12 +258,13 @@
   .pack-emblem.double{width:150px}
   /* Motion peeking behind Health RPG inside the wrapper */
   .peek-scene{position:absolute;inset:0;z-index:7;pointer-events:none;visibility:visible;
-    animation:peek-rise 1.5s cubic-bezier(.2,.8,.3,1) both}
+    will-change:transform;
+    animation:peek-rise 1.5s cubic-bezier(.22,1,.36,1) both}
   @keyframes peek-rise{
-    0%{transform:translateY(64%) scale(.94) rotate(2.5deg)}
-    42%{transform:translateY(30%) scale(.97) rotate(3.5deg)}
-    74%{transform:translate(22px,-15px) scale(.99) rotate(5deg)}
-    100%{transform:translate(26px,-17px) scale(.99) rotate(5.5deg)}}
+    0%{transform:translate3d(0,64%,0) scale(.94) rotate(2.5deg)}
+    42%{transform:translate3d(0,30%,0) scale(.97) rotate(3.5deg)}
+    74%{transform:translate3d(22px,-15px,0) scale(.99) rotate(5deg)}
+    100%{transform:translate3d(26px,-17px,0) scale(.99) rotate(5.5deg)}}
   .slot.double-opening{position:relative;z-index:20}
   .slot.double-opening .scene:not(.peek-scene){animation-duration:1.15s}
   .slot.double-opening .pack-body{animation-delay:1.5s}
@@ -400,7 +420,7 @@
 
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
-    .card,.bar i{transition:none}
+    .card,.bar i,.scene::after,.foil,.glare,.sparkle{transition:none}
     .tilt{transform:none !important}
     .slot.opening .scene,.slot.opening .pack-top,.slot.opening .pack-body,.peek-scene,
     .skel-anim,.sweep-anim,.rec-dot,.burst i{animation:none !important}
@@ -1330,7 +1350,7 @@ function openDoublePack(focusCard){
   var peekBack = peek.querySelector(".face.back"); if(peekBack) peekBack.remove();
   var peekFront = peek.querySelector(".face.front"); if(peekFront) peekFront.hidden = false;
   var peekCard = peek.querySelector(".card");
-  if(peekCard){ peekCard.classList.remove("flipped"); peekCard.tabIndex = -1;
+  if(peekCard){ peekCard.classList.remove("flipped"); peekCard.style.transform = ""; peekCard.tabIndex = -1;
                 peekCard.removeAttribute("role"); peekCard.removeAttribute("aria-label"); }
   health.querySelector(".stage-box").appendChild(peek);
   burst(health, 34);
@@ -1354,19 +1374,19 @@ function openDoublePack(focusCard){
         {transform:"translate("+dx+"px,"+dy+"px) rotate(5.5deg) scale(.99)"},
         {transform:"translate("+(dx*0.35)+"px,"+(dy*0.55-26)+"px) rotate(-3deg) scale(1.02)", offset:.55},
         {transform:"translate(0,0) rotate(0deg) scale(1)"}
-      ], {duration:780, easing:"cubic-bezier(.2,.85,.3,1)"});
+      ], {duration:780, easing:"cubic-bezier(.22,1,.36,1)"});
       health.querySelector(".scene").animate([
         {transform:"translate(0,0) rotate(0deg)"},
         {transform:"translate(-12px,-4px) rotate(-2.5deg)", offset:.45},
         {transform:"translate(0,0) rotate(0deg)"}
-      ], {duration:780, easing:"cubic-bezier(.2,.85,.3,1)"});
+      ], {duration:780, easing:"cubic-bezier(.22,1,.36,1)"});
       others.forEach(function(el,i){
         var now = el.getBoundingClientRect();
         var ox = before[i].left-now.left, oy = before[i].top-now.top;
         if(ox || oy) el.animate([
           {transform:"translate("+ox+"px,"+oy+"px)"},
           {transform:"translate(0,0)"}
-        ], {duration:650, easing:"cubic-bezier(.2,.85,.3,1)"});
+        ], {duration:650, easing:"cubic-bezier(.22,1,.36,1)"});
       });
     }
     syncCardAccess();
@@ -1454,46 +1474,144 @@ document.getElementById("mode-packs").addEventListener("click", function(){ setM
 document.getElementById("mode-cards").addEventListener("click", function(){ setMode("cards"); });
 updateCount(); syncCardAccess();
 
-/* ============ Tilt + holo + flip (per card) ============ */
-var flipTimers = {};
-function setFlipped(id, on, instant){
+/* ============ Tilt + holo + flip (per card) ============
+   Flip is driven frame-by-frame instead of a CSS transition so the two
+   faces can swap visibility exactly when the card is edge-on. That makes
+   bleed-through impossible even where Safari's backface culling fails
+   (blend-mode holo layers inside the faces break it on iOS), and it lets
+   a mid-flip tap reverse smoothly from the current angle. */
+var cardState = {};
+function getCardState(id){
+  if(cardState[id]) return cardState[id];
   var slot = document.getElementById("slot-"+id);
   var card = slot.querySelector(".card");
-  var front = card.querySelector(".face.front"), back = card.querySelector(".face.back");
+  return cardState[id] = {
+    slot:slot, scene:slot.querySelector(".scene"),
+    tilt:slot.querySelector(".tilt"), card:card,
+    front:card.querySelector(".face.front"), back:card.querySelector(".face.back"),
+    angle:0, flipRaf:0, showBack:false,
+    rx:0, ry:0, trx:0, try_:0, mx:50, my:50, tmx:50, tmy:50,
+    tiltRaf:0, tiltLast:0
+  };
+}
+function updateFaceVisibility(st){
+  /* tilt rotateY counts too, so the swap tracks the true edge-on moment */
+  var norm = ((st.angle + st.ry) % 360 + 360) % 360;
+  var showBack = norm > 90 && norm < 270;
+  if(showBack === st.showBack && st.visInit) return;
+  st.visInit = true; st.showBack = showBack;
+  st.front.style.visibility = showBack ? "hidden" : "visible";
+  st.back.style.visibility = showBack ? "visible" : "hidden";
+}
+function applyFlipAngle(st){
+  st.card.style.transform = "rotateY("+st.angle.toFixed(2)+"deg)";
+  updateFaceVisibility(st);
+}
+function flipEase(t){
+  /* easeOutBack, gentle overshoot: whips through edge-on, settles soft */
+  var s = 1.15, u = t - 1;
+  return 1 + (s + 1) * u * u * u + s * u * u;
+}
+function setFlipped(id, on, instant){
+  var st = getCardState(id);
+  var card = st.card, front = st.front, back = st.back;
   var p = PROJECTS.filter(function(x){return x.id===id;})[0];
-  clearTimeout(flipTimers[id]);
-  if(on){ back.hidden = false; } else { front.hidden = false; }
-  if(instant || reduced){
-    card.classList.toggle("flipped", on);
+  var target = on ? 180 : 0;
+  if(st.flipRaf) cancelAnimationFrame(st.flipRaf);
+  st.flipRaf = 0;
+  front.hidden = false; back.hidden = false;
+  card.classList.toggle("flipped", on);
+  function settle(){
+    st.angle = target;
+    applyFlipAngle(st);
     front.hidden = on; back.hidden = !on;
+    card.classList.remove("flipping");
+    st.scene.classList.remove("flipping");
+  }
+  if(instant || reduced || st.angle === target){
+    settle();
   } else {
-    requestAnimationFrame(function(){ requestAnimationFrame(function(){
-      card.classList.toggle("flipped", on);
-    });});
-    flipTimers[id] = setTimeout(function(){
-      if(on){ front.hidden = true; } else { back.hidden = true; }
-    }, 880);
+    card.classList.add("flipping");
+    st.scene.classList.add("flipping");
+    var from = st.angle, dist = Math.abs(target - from);
+    var dur = 300 + 480 * (dist / 180);   /* reversals finish quicker */
+    var start = null;
+    var step = function(now){
+      if(start === null) start = now;
+      var t = Math.min(1, (now - start) / dur);
+      st.angle = from + (target - from) * flipEase(t);
+      applyFlipAngle(st);
+      if(t < 1){ st.flipRaf = requestAnimationFrame(step); }
+      else { st.flipRaf = 0; settle(); }
+    };
+    st.flipRaf = requestAnimationFrame(step);
   }
   card.setAttribute("aria-pressed", on ? "true" : "false");
   card.setAttribute("aria-label", p.name+" showcase card"+(on
     ? ", showing project details. Activate to flip back to the front."
     : ". Activate to flip the card and see project details."));
-  var btn = slot.querySelector("[data-flip]");
+  var btn = st.slot.querySelector("[data-flip]");
   if(btn) btn.textContent = on ? "Flip back" : "Flip card";
+}
+/* Tilt + holo chase the pointer with a rAF lerp instead of jumping
+   straight to it, so the card glides and settles like it has weight. */
+function tiltLoop(st, now){
+  var dt = Math.min(50, now - (st.tiltLast || now));
+  st.tiltLast = now;
+  var k = 1 - Math.exp(-dt / 65);   /* frame-rate independent smoothing */
+  st.rx += (st.trx - st.rx) * k;
+  st.ry += (st.try_ - st.ry) * k;
+  st.mx += (st.tmx - st.mx) * k;
+  st.my += (st.tmy - st.my) * k;
+  st.tilt.style.transform =
+    "rotateX("+st.rx.toFixed(2)+"deg) rotateY("+st.ry.toFixed(2)+"deg)";
+  st.card.style.setProperty("--mx", st.mx.toFixed(1));
+  st.card.style.setProperty("--my", st.my.toFixed(1));
+  if(st.flipRaf) updateFaceVisibility(st);
+  var settled = Math.abs(st.trx-st.rx) < .02 && Math.abs(st.try_-st.ry) < .02
+             && Math.abs(st.tmx-st.mx) < .1 && Math.abs(st.tmy-st.my) < .1;
+  if(settled){
+    st.rx = st.trx; st.ry = st.try_; st.mx = st.tmx; st.my = st.tmy;
+    st.tilt.style.transform = (st.rx || st.ry)
+      ? "rotateX("+st.rx.toFixed(2)+"deg) rotateY("+st.ry.toFixed(2)+"deg)" : "";
+    st.tilt.classList.remove("tilting");
+    st.tiltRaf = 0; st.tiltLast = 0;
+    if(st.flipRaf) updateFaceVisibility(st);
+  } else {
+    st.tiltRaf = requestAnimationFrame(function(n){ tiltLoop(st, n); });
+  }
+}
+function startTilt(st){
+  if(reduced || st.tiltRaf) return;
+  st.tilt.classList.add("tilting");
+  st.tiltLast = 0;
+  st.tiltRaf = requestAnimationFrame(function(n){ tiltLoop(st, n); });
 }
 PROJECTS.forEach(function(p){
   var slot = document.getElementById("slot-"+p.id);
-  var scene = slot.querySelector(".scene"), tilt = slot.querySelector(".tilt"), card = slot.querySelector(".card");
+  var scene = slot.querySelector(".scene"), card = slot.querySelector(".card");
+  var st = getCardState(p.id);
   scene.addEventListener("pointermove", function(e){
     var r = scene.getBoundingClientRect();
-    var px = (e.clientX-r.left)/r.width, py = (e.clientY-r.top)/r.height;
-    card.style.setProperty("--mx", (px*100).toFixed(1));
-    card.style.setProperty("--my", (py*100).toFixed(1));
-    if(!reduced) tilt.style.transform =
-      "rotateX("+((0.5-py)*16).toFixed(2)+"deg) rotateY("+((px-0.5)*20).toFixed(2)+"deg)";
+    var px = Math.min(1, Math.max(0, (e.clientX-r.left)/r.width));
+    var py = Math.min(1, Math.max(0, (e.clientY-r.top)/r.height));
+    st.tmx = px*100; st.tmy = py*100;
+    st.trx = (0.5-py)*16; st.try_ = (px-0.5)*20;
+    if(reduced){
+      card.style.setProperty("--mx", st.tmx.toFixed(1));
+      card.style.setProperty("--my", st.tmy.toFixed(1));
+    } else startTilt(st);
   });
-  scene.addEventListener("pointerleave", function(){
-    card.style.setProperty("--mx",50); card.style.setProperty("--my",50); tilt.style.transform = "";
+  function tiltHome(){
+    st.trx = 0; st.try_ = 0; st.tmx = 50; st.tmy = 50;
+    if(reduced){
+      card.style.setProperty("--mx",50); card.style.setProperty("--my",50);
+    } else startTilt(st);
+  }
+  scene.addEventListener("pointerleave", tiltHome);
+  scene.addEventListener("pointercancel", tiltHome);
+  scene.addEventListener("pointerup", function(e){
+    if(e.pointerType === "touch" || e.pointerType === "pen") tiltHome();
   });
   card.addEventListener("click", function(e){
     if(e.target.closest("[data-open], .repo-link")) return;
