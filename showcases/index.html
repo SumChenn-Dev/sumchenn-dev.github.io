@@ -1,0 +1,1626 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Portfolio Showcases — Sum's Project Deck</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#070812; --bg2:#0d0f22; --panel:#12142b; --panel2:#171a36;
+    --ink:#f2f3ff; --muted:#a7abd0; --faint:#767ca6;
+    --cyan:#53e9ff; --violet:#9d7bff; --pink:#ff6fd8; --gold:#ffd166; --green:#5df2a6;
+    --line:rgba(157,165,255,.22); --radius:22px;
+  }
+  html{scroll-behavior:smooth}
+  body{margin:0;color:var(--ink);
+    font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:
+      radial-gradient(900px 520px at 15% -5%,rgba(83,233,255,.16),transparent 60%),
+      radial-gradient(900px 620px at 90% 0%,rgba(255,111,216,.13),transparent 60%),
+      radial-gradient(1100px 800px at 50% 115%,rgba(157,123,255,.16),transparent 62%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 55%);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+  button{font:inherit;cursor:pointer;min-height:44px}
+  a{color:var(--cyan)}
+  :focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:8px}
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 20px 72px}
+  .kicker{letter-spacing:.22em;text-transform:uppercase;font-size:.72rem;color:var(--cyan);font-weight:700;margin:0 0 10px}
+  h1{font-size:clamp(2rem,6vw,3.4rem);line-height:1.02;margin:0 0 12px;letter-spacing:-.02em}
+  h1 .grad{background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{color:var(--muted);font-size:1.06rem;line-height:1.6;max-width:64ch;margin:0}
+  .hint{color:var(--faint);font-size:.92rem;margin-top:14px;line-height:1.55}
+  .hint b{color:var(--muted)}
+
+  /* ---------- Controls ---------- */
+  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:26px}
+  .mode-toggle{display:inline-flex;padding:5px;gap:5px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(255,255,255,.05)}
+  .mode-toggle button{border:0;border-radius:999px;padding:10px 22px;font-weight:900;color:var(--muted);background:transparent;min-height:44px}
+  .mode-toggle button[aria-pressed="true"]{color:#08101f;background:linear-gradient(92deg,var(--cyan),var(--violet) 60%,var(--pink));
+    box-shadow:0 8px 24px rgba(83,233,255,.28)}
+  .btn{border-radius:999px;padding:11px 20px;font-weight:800;font-size:.94rem;
+    border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink)}
+  .btn.primary{border:0;color:#08101f;background:linear-gradient(92deg,var(--gold),#ffb35c);
+    box-shadow:0 10px 26px rgba(255,209,102,.24)}
+  .btn:active{transform:translateY(1px)}
+  .pack-count{color:var(--faint);font-size:.9rem;font-weight:700}
+  .pack-count b{color:var(--gold)}
+  .art-note{color:var(--faint);font-size:.84rem;line-height:1.5;margin:12px 0 0;font-style:italic}
+
+  /* ---------- Deck / slots ---------- */
+  .deck{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:40px 34px;
+    justify-items:center;margin-top:44px;align-items:start}
+  .slot{display:flex;flex-direction:column;align-items:center;gap:16px;width:min(360px,100%)}
+  .stage-box{position:relative;width:min(360px,92vw);aspect-ratio:63/94}
+  .slot.opening .stage-box{overflow:hidden;border-radius:26px}
+  .scene{position:absolute;inset:0;perspective:1400px;z-index:6}
+  .tilt{width:100%;height:100%;transform-style:preserve-3d;will-change:transform;transition:transform .18s ease-out}
+  .card{position:relative;width:100%;height:100%;transform-style:preserve-3d;
+    transition:transform .85s cubic-bezier(.2,.75,.25,1);cursor:pointer;border-radius:26px}
+  .card.flipped{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;border-radius:26px;overflow:hidden;
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    border:1px solid rgba(255,255,255,.28);
+    box-shadow:0 30px 70px rgba(0,0,0,.55),0 4px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35);
+    display:flex;flex-direction:column}
+  .face[hidden]{display:none !important}
+  .face.back{transform:rotateY(180deg)}
+  .face::before{content:"";position:absolute;inset:10px;border-radius:19px;border:1.5px solid rgba(255,255,255,.34);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);pointer-events:none;z-index:6}
+  .foil,.glare,.sparkle{position:absolute;inset:0;pointer-events:none;z-index:5;border-radius:26px}
+  .foil{background:linear-gradient(115deg,transparent 0%,rgba(255,0,128,.35) 18%,rgba(255,200,0,.35) 34%,rgba(0,255,170,.35) 50%,rgba(0,160,255,.4) 66%,rgba(170,0,255,.35) 82%,transparent 100%);
+    background-size:250% 250%;background-position:calc(var(--mx,50)*1%) calc(var(--my,50)*1%);
+    mix-blend-mode:color-dodge;opacity:.55}
+  .glare{background:radial-gradient(420px circle at calc(var(--mx,50)*1%) calc(var(--my,50)*1%),rgba(255,255,255,.5),rgba(255,255,255,.08) 42%,transparent 65%);
+    mix-blend-mode:overlay;opacity:.9}
+  .sparkle{background-image:radial-gradient(circle,rgba(255,255,255,.9) 1px,transparent 1.6px),
+      radial-gradient(circle,rgba(255,255,255,.55) 1px,transparent 1.4px);
+    background-size:46px 46px,74px 74px;background-position:0 0,23px 31px;
+    mix-blend-mode:screen;opacity:.28;
+    -webkit-mask-image:radial-gradient(360px circle at calc(var(--mx,50)*1%) calc(var(--my,50)*1%),#000,transparent 72%);
+            mask-image:radial-gradient(360px circle at calc(var(--mx,50)*1%) calc(var(--my,50)*1%),#000,transparent 72%)}
+
+  /* per-card accent themes (same family, own palette) */
+  .theme-health{--a1:#53e9ff;--a2:#9d7bff;--a3:#ff6fd8;--deep:#101736;--deep2:#0a0f2b}
+  .theme-motion{--a1:#5df2a6;--a2:#53e9ff;--a3:#9d7bff;--deep:#0d2b2e;--deep2:#081a24}
+  .theme-under{--a1:#ffb35c;--a2:#ff6fd8;--a3:#9d7bff;--deep:#2b1740;--deep2:#140d2b}
+  .theme-vhs{--a1:#ff8a5c;--a2:#ffd166;--a3:#ff6fd8;--deep:#33182b;--deep2:#1c0d22}
+  .theme-canon{--a1:#53e9ff;--a2:#5df2a6;--a3:#ffd166;--deep:#10283a;--deep2:#0a1428}
+  .theme-pico{--a1:#ff6f91;--a2:#ffb35c;--a3:#53e9ff;--deep:#2e1430;--deep2:#160d26}
+  .theme-astro{--a1:#8fb8ff;--a2:#c9b8ff;--a3:#53e9ff;--deep:#131c4d;--deep2:#070b26}
+
+  .front{background:linear-gradient(165deg,var(--deep) 0%,var(--deep2) 78%)}
+  .front::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(420px 300px at 80% 0%,color-mix(in srgb,var(--a1) 26%,transparent),transparent 65%),
+               radial-gradient(420px 340px at 0% 100%,color-mix(in srgb,var(--a3) 22%,transparent),transparent 65%)}
+  .card-top{display:flex;justify-content:space-between;align-items:flex-start;padding:22px 24px 0;position:relative;z-index:2;gap:10px}
+  .stage{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--a1);font-weight:800}
+  .card-title{font-size:1.62rem;font-weight:900;letter-spacing:-.01em;line-height:1.05;margin:3px 0 0;
+    text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 22px color-mix(in srgb,var(--a1) 45%,transparent)}
+  .hp{text-align:right;flex:none}
+  .hp .n{font-size:1.28rem;font-weight:900;color:var(--gold);text-shadow:0 0 16px rgba(255,209,102,.5);white-space:nowrap}
+  .hp .l{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .art{flex:none;margin:12px 22px 0;border-radius:14px;overflow:hidden;border:1.5px solid rgba(255,255,255,.4);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),0 10px 26px rgba(0,0,0,.45);position:relative;z-index:2;background:#0a1030}
+  .art svg{display:block;width:100%;height:auto}
+  .badges{display:flex;flex-wrap:wrap;gap:7px;padding:14px 24px 0;position:relative;z-index:2}
+  .badge{font-size:.68rem;font-weight:800;letter-spacing:.06em;padding:5px 10px;border-radius:999px;
+    background:rgba(83,233,255,.14);border:1px solid rgba(83,233,255,.45);color:#bdf3ff}
+  .badge.v{background:rgba(157,123,255,.16);border-color:rgba(157,123,255,.55);color:#ddd1ff}
+  .badge.g{background:rgba(255,209,102,.14);border-color:rgba(255,209,102,.55);color:#ffe6ae}
+  .moves{padding:14px 24px 0;position:relative;z-index:2;display:grid;gap:9px}
+  .move{display:flex;justify-content:space-between;gap:12px;align-items:baseline;
+    border-top:1px dashed rgba(255,255,255,.22);padding-top:9px}
+  .move .name{font-weight:800;font-size:.98rem}
+  .move .desc{display:block;font-weight:400;color:var(--muted);font-size:.8rem;line-height:1.4;margin-top:2px}
+  .move .dmg{font-weight:900;color:var(--a1);font-size:.95rem;flex:none;white-space:nowrap}
+  .card-foot{margin-top:auto;padding:14px 24px 22px;position:relative;z-index:2;
+    display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .stars{color:var(--gold);letter-spacing:.14em;font-size:.95rem;text-shadow:0 0 12px rgba(255,209,102,.65)}
+  .serial{font-size:.68rem;color:var(--faint);letter-spacing:.12em}
+  .demo-tag{font-size:.64rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#0b0d20;
+    background:linear-gradient(90deg,var(--gold),#ffb35c);padding:4px 9px;border-radius:6px;white-space:nowrap}
+
+  .back{background:linear-gradient(200deg,var(--deep) 0%,var(--deep2) 80%);padding:22px 24px 20px}
+  .back h2{margin:0 0 2px;font-size:1.3rem;position:relative;z-index:2}
+  .back .sub{color:var(--a1);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;font-weight:800;margin:0 0 10px;position:relative;z-index:2}
+  .back p{color:#d6d9f5;line-height:1.5;font-size:.88rem;margin:0 0 11px;position:relative;z-index:2}
+  .back ul{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:6px;position:relative;z-index:2}
+  .back li{font-size:.84rem;color:var(--muted);padding-left:18px;position:relative;line-height:1.4}
+  .back li::before{content:"◆";position:absolute;left:0;color:var(--a3);font-size:.68rem;top:.28em}
+  .back li b{color:var(--ink)}
+  .tech{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;position:relative;z-index:2}
+  .tech span{font-size:.7rem;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.04)}
+  .back .spacer{flex:1}
+  .open-btn{position:relative;z-index:7;width:100%;border:0;border-radius:14px;padding:15px 18px;
+    font-weight:900;font-size:1rem;color:#08101f;
+    background:linear-gradient(92deg,var(--a1),var(--a2) 60%,var(--a3));
+    box-shadow:0 12px 30px rgba(83,233,255,.25)}
+  .open-btn:active{transform:translateY(1px)}
+  .back-actions{position:relative;z-index:7;display:flex;gap:10px;align-items:stretch}
+  .back-actions>*{min-width:0}
+  .back-actions .open-btn{flex:1.3 1 0;width:auto;padding:14px 10px;font-size:.95rem}
+  .repo-link{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    min-height:48px;padding:12px 10px;border-radius:14px;text-align:center;line-height:1.2;
+    border:1px solid color-mix(in srgb,var(--a1) 55%,transparent);
+    background:rgba(255,255,255,.07);color:var(--ink);font-weight:800;font-size:.92rem;text-decoration:none}
+  .repo-link:hover{background:rgba(255,255,255,.13)}
+  .repo-link:active{transform:translateY(1px)}
+  .card-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;min-height:48px;align-items:center}
+  .caption{color:var(--faint);font-size:.86rem;text-align:center;margin:0;max-width:36ch;line-height:1.5}
+
+  /* ---------- Booster pack ---------- */
+  .pack{position:absolute;inset:0;z-index:10;border-radius:18px}
+  .pack-body,.pack-top{position:absolute;left:0;right:0;overflow:hidden;
+    background:
+      linear-gradient(115deg,transparent 30%,rgba(255,255,255,.16) 45%,transparent 60%),
+      radial-gradient(460px 320px at 85% 0%,color-mix(in srgb,var(--a1) 42%,transparent),transparent 62%),
+      radial-gradient(460px 380px at 0% 100%,color-mix(in srgb,var(--a3) 36%,transparent),transparent 62%),
+      linear-gradient(165deg,var(--deep),var(--deep2) 80%);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),inset 0 1px 0 rgba(255,255,255,.4)}
+  .pack-body{top:16.5%;bottom:0;border-radius:6px 6px 18px 18px;z-index:8;
+    display:flex;flex-direction:column;align-items:center;text-align:center;padding:20px 26px 30px}
+  .pack-top{top:0;height:17.5%;border-radius:18px 18px 4px 4px;z-index:9;
+    display:flex;flex-direction:column;justify-content:flex-end}
+  /* crimped foil seals */
+  .crimp{height:20px;flex:none;
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.28) 0 3px,rgba(0,0,0,.28) 3px 6px,rgba(255,255,255,.08) 6px 9px);
+    border-bottom:1px solid rgba(255,255,255,.35)}
+  .crimp.bottom{position:absolute;left:0;right:0;bottom:0;border-bottom:0;border-top:1px solid rgba(255,255,255,.35)}
+  .pack-brand{font-size:.64rem;letter-spacing:.3em;text-transform:uppercase;color:var(--a1);font-weight:900;
+    padding:8px 16px 0;text-align:center}
+  /* tear strip: the dedicated drag handle */
+  .tear-strip{position:relative;margin:6px 12px 8px;min-height:48px;border-radius:10px;width:calc(100% - 24px);
+    border:1.5px dashed rgba(255,255,255,.65);color:#fff;font-weight:900;letter-spacing:.14em;font-size:.78rem;
+    text-transform:uppercase;background:linear-gradient(90deg,color-mix(in srgb,var(--a1) 55%,transparent) calc(var(--tear,0)*100%),rgba(0,0,0,.32) calc(var(--tear,0)*100%));
+    touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  .tear-strip:active{cursor:grabbing}
+  .tear-strip .scissors{display:inline-block;margin-right:8px;letter-spacing:0}
+  .pack-emblem{width:118px;height:118px;margin-top:8px;filter:drop-shadow(0 0 22px color-mix(in srgb,var(--a1) 60%,transparent))}
+  .pack-emblem svg{width:100%;height:100%}
+  .pack-name{font-size:1.85rem;font-weight:900;line-height:1.05;margin:14px 0 4px;letter-spacing:-.01em;
+    text-shadow:0 2px 0 rgba(0,0,0,.45),0 0 26px color-mix(in srgb,var(--a1) 55%,transparent)}
+  .pack-type{color:var(--a1);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;font-weight:800}
+  .pack-inside{color:var(--muted);font-size:.88rem;line-height:1.5;margin:14px 0 0;max-width:28ch}
+  .pack-foot{margin-top:auto;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding-bottom:16px}
+  .pack-serial{font-size:.68rem;color:var(--faint);letter-spacing:.14em}
+  .pack .foil{border-radius:18px;opacity:.4}
+  /* sealed: card hidden inside; opening choreography */
+  .slot.sealed .scene{visibility:hidden}
+  .slot.sealed .card-actions .when-open{display:none}
+  .slot:not(.sealed) .card-actions .when-sealed{display:none}
+  body.mode-cards .pack{display:none}
+  body.mode-cards .slot.sealed .scene{visibility:visible}
+  body.mode-cards .slot.sealed .card-actions .when-open{display:inline-block}
+  body.mode-cards .slot.sealed .card-actions .when-sealed{display:none}
+  .slot.opening .scene:not(.peek-scene){visibility:visible;animation:pull-card 1.25s cubic-bezier(.2,.8,.3,1) both}
+  .slot.opening .pack-top{animation:tear-top .55s ease-in both;
+    clip-path:polygon(0 0,100% 0,100% 82%,94% 100%,88% 84%,81% 98%,74% 83%,67% 100%,60% 85%,53% 99%,46% 83%,39% 100%,32% 84%,25% 98%,18% 83%,11% 100%,5% 85%,0 97%)}
+  .slot.opening .pack-body{animation:drop-wrapper .6s ease-in .8s both;
+    clip-path:polygon(0 3%,5% 0,11% 4%,18% 1%,25% 5%,32% 1%,39% 4%,46% 0,53% 4%,60% 1%,67% 5%,74% 1%,81% 4%,88% 0,94% 4%,100% 1%,100% 100%,0 100%)}
+  @keyframes tear-top{0%{transform:translate(0,0) rotate(0);opacity:1}
+    35%{transform:translate(14px,-16px) rotate(3deg);opacity:1}
+    100%{transform:translate(90px,-130px) rotate(16deg);opacity:0}}
+  @keyframes pull-card{0%{transform:translateY(58%) scale(.94) rotate(-1.5deg)}
+    55%{transform:translateY(-5%) scale(1.015) rotate(1deg)}
+    78%{transform:translateY(1.5%) scale(.998) rotate(-.4deg)}
+    100%{transform:translateY(0) scale(1) rotate(0)}}
+  @keyframes drop-wrapper{0%{transform:translateY(0) rotate(0);opacity:1}
+    100%{transform:translateY(112%) rotate(-4deg);opacity:0}}
+  .burst{position:absolute;inset:0;z-index:12;pointer-events:none;overflow:visible}
+  .burst i{position:absolute;left:50%;top:16%;width:9px;height:9px;border-radius:2px;opacity:0;
+    animation:burst-fly .95s cubic-bezier(.15,.8,.4,1) both}
+  @keyframes burst-fly{0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}
+    100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.4);opacity:0}}
+  .slot.opened .pack{display:none}
+  /* ---------- Double pack: Health RPG + Motion (001+002) ---------- */
+  .slot.pack-hidden{display:none !important}
+  .pack.double .pack-body,.pack.double .pack-top{
+    box-shadow:inset 0 0 0 2px rgba(255,209,102,.75),inset 0 1px 0 rgba(255,255,255,.5),
+      0 0 34px rgba(255,209,102,.28),0 18px 44px rgba(0,0,0,.45)}
+  .pack.double .pack-body{background:
+      linear-gradient(115deg,transparent 26%,rgba(255,255,255,.22) 44%,transparent 60%),
+      radial-gradient(460px 320px at 85% 0%,rgba(83,233,255,.5),transparent 62%),
+      radial-gradient(420px 360px at 8% 88%,rgba(93,242,166,.4),transparent 62%),
+      radial-gradient(460px 380px at 0% 100%,rgba(255,111,216,.42),transparent 62%),
+      linear-gradient(165deg,var(--deep),var(--deep2) 80%)}
+  .pack.double .foil{opacity:.72}
+  .pack-badge{display:inline-block;margin-top:12px;padding:6px 14px;border-radius:999px;
+    font-size:.72rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#231600;
+    background:linear-gradient(92deg,var(--gold),#ffb35c);
+    box-shadow:0 8px 22px rgba(255,209,102,.4)}
+  .pack-pair{font-size:.82rem;font-weight:800;color:#ffe6ae;letter-spacing:.06em;margin-top:10px}
+  .pack.double .pack-inside{max-width:31ch}
+  .pack-emblem.double{width:150px}
+  /* Motion peeking behind Health RPG inside the wrapper */
+  .peek-scene{position:absolute;inset:0;z-index:7;pointer-events:none;visibility:visible;
+    animation:peek-rise 1.5s cubic-bezier(.2,.8,.3,1) both}
+  @keyframes peek-rise{
+    0%{transform:translateY(64%) scale(.94) rotate(2.5deg)}
+    42%{transform:translateY(30%) scale(.97) rotate(3.5deg)}
+    74%{transform:translate(22px,-15px) scale(.99) rotate(5deg)}
+    100%{transform:translate(26px,-17px) scale(.99) rotate(5.5deg)}}
+  .slot.double-opening{position:relative;z-index:20}
+  .slot.double-opening .scene:not(.peek-scene){animation-duration:1.15s}
+  .slot.double-opening .pack-body{animation-delay:1.5s}
+  .slot.flying{position:relative;z-index:30}
+  .slot.arriving .card-actions,.slot.arriving .caption{opacity:0}
+  .slot .card-actions,.slot .caption{transition:opacity .45s ease}
+
+  /* ---------- Showcase ---------- */
+  .showcase{display:none}
+  body.showcase-open #deck-view{display:none}
+  body.showcase-open .showcase.active{display:block}
+  .backlink{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:999px;
+    border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font-weight:800;text-decoration:none}
+  .hero{margin-top:26px;border-radius:28px;padding:clamp(26px,5vw,48px);position:relative;overflow:hidden;
+    border:1px solid rgba(255,255,255,.24);
+    background:linear-gradient(150deg,var(--deep),var(--deep2) 72%);
+    box-shadow:0 30px 70px rgba(0,0,0,.5)}
+  .hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(115deg,transparent 30%,color-mix(in srgb,var(--a3) 22%,transparent) 45%,color-mix(in srgb,var(--a1) 22%,transparent) 58%,transparent 82%);
+    mix-blend-mode:color-dodge}
+  .hero>*{position:relative;z-index:1}
+  .hero{display:flex;align-items:center;gap:clamp(18px,4vw,44px)}
+  .hero-main{flex:1 1 auto;min-width:0}
+  .hero-creature{flex:none;width:clamp(150px,24vw,232px);
+    filter:drop-shadow(0 16px 30px rgba(0,0,0,.5)) drop-shadow(0 0 22px color-mix(in srgb,var(--a1) 35%,transparent))}
+  .hero-creature svg{display:block;width:100%;height:auto}
+  @media(max-width:640px){
+    .hero{flex-direction:column;align-items:flex-start}
+    .hero-creature{width:158px;align-self:center;order:-1;margin-bottom:-6px}
+  }
+  .hero h2{font-size:clamp(2.2rem,7vw,4rem);margin:0 0 10px;line-height:1;letter-spacing:-.02em}
+  .hero .tag{font-size:clamp(1.05rem,2.6vw,1.3rem);color:#cfd4ff;line-height:1.55;max-width:58ch;margin:0}
+  .hero-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;align-items:center}
+  .hero-actions{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px}
+  .repo-btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:12px 22px;
+    border-radius:999px;font-weight:900;color:#08101f;text-decoration:none;
+    background:linear-gradient(92deg,var(--a1),var(--a2) 60%,var(--a3));
+    box-shadow:0 12px 30px rgba(83,233,255,.22)}
+  .repo-btn:active{transform:translateY(1px)}
+  section{margin-top:52px}
+  section>h3{font-size:clamp(1.5rem,4vw,2rem);margin:0 0 8px;letter-spacing:-.01em}
+  section>.intro{color:var(--muted);line-height:1.65;max-width:68ch;margin:0 0 22px}
+  .story{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .step .num{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:900;color:#08101f;
+    background:linear-gradient(135deg,var(--a1),var(--a2));margin-bottom:14px}
+  .step h4{margin:0 0 8px;font-size:1.05rem}
+  .step p{margin:0;color:var(--muted);line-height:1.6;font-size:.95rem}
+  .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}
+  .feature{background:linear-gradient(170deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:var(--radius);padding:24px}
+  .feature .icon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;margin-bottom:14px;
+    background:color-mix(in srgb,var(--a1) 14%,transparent);border:1px solid color-mix(in srgb,var(--a1) 45%,transparent);
+    font-size:1.3rem;color:var(--a1);font-weight:900}
+  .feature h4{margin:0 0 8px;font-size:1.08rem}
+  .feature p{margin:0;color:var(--muted);line-height:1.62;font-size:.95rem}
+  .principle{border-radius:var(--radius);padding:26px;border:1px solid color-mix(in srgb,var(--a1) 45%,transparent);
+    background:linear-gradient(150deg,color-mix(in srgb,var(--a1) 12%,transparent),color-mix(in srgb,var(--a2) 12%,transparent))}
+  .principle p{margin:0;line-height:1.7;color:#dde1ff;font-size:1.02rem;max-width:72ch}
+  .principle b{color:#fff}
+  footer{margin-top:56px;border-top:1px solid var(--line);padding-top:24px;color:var(--faint);
+    font-size:.88rem;line-height:1.65;display:grid;gap:8px}
+  footer p{margin:0}
+
+  /* demo panels */
+  .dash{border-radius:26px;border:1px solid rgba(255,255,255,.24);overflow:hidden;
+    background:linear-gradient(165deg,var(--deep),var(--deep2) 70%);box-shadow:0 26px 60px rgba(0,0,0,.5)}
+  .dash-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+    padding:18px 22px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03)}
+  .dash-head .who{display:flex;align-items:center;gap:14px}
+  .avatar{width:48px;height:48px;border-radius:14px;flex:none;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--a2),var(--a3));font-weight:900;font-size:1.15rem;color:#fff}
+  .dash-head h4{margin:0;font-size:1.05rem}
+  .dash-head .title-line{color:var(--gold);font-size:.82rem;font-weight:700;margin-top:2px}
+  .dash-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:0}
+  .dash-main{padding:22px;border-right:1px solid var(--line)}
+  .dash-side{padding:22px;display:grid;gap:20px;align-content:start}
+  @media(max-width:760px){.dash-grid{grid-template-columns:1fr}.dash-main{border-right:0;border-bottom:1px solid var(--line)}}
+  .xp-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin-bottom:8px}
+  .xp-row b{color:var(--ink)}
+  .bar{height:14px;border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden;border:1px solid rgba(255,255,255,.14)}
+  .bar i{display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));
+    transition:width 1.2s cubic-bezier(.2,.8,.25,1)}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 14px}
+  .tab{border-radius:999px;padding:9px 16px;font-weight:800;font-size:.88rem;color:var(--muted);
+    border:1px solid var(--line);background:rgba(255,255,255,.04)}
+  .tab[aria-selected="true"]{color:#08101f;border:0;background:linear-gradient(92deg,var(--a1),var(--a2))}
+  .chart-box{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .chart-box svg{width:100%;height:auto;display:block}
+  .chart-note{color:var(--faint);font-size:.84rem;line-height:1.55;margin:12px 2px 0}
+  .side-h{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--a1);font-weight:800;margin:0 0 12px}
+  .quest{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px dashed rgba(255,255,255,.16)}
+  .quest:first-of-type{border-top:0;padding-top:0}
+  .quest .box{width:24px;height:24px;flex:none;border-radius:7px;display:grid;place-items:center;font-size:.85rem;font-weight:900;
+    border:1.5px solid rgba(255,255,255,.35);color:transparent;margin-top:1px}
+  .quest.done .box{background:linear-gradient(135deg,var(--green),var(--cyan));color:#06251a;border-color:transparent}
+  .quest .q-name{font-weight:700;font-size:.94rem;line-height:1.4}
+  .quest.done .q-name{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px}
+  .quest .q-xp{margin-left:auto;flex:none;color:var(--gold);font-weight:800;font-size:.85rem}
+  .stat{display:grid;grid-template-columns:52px 1fr 34px;gap:10px;align-items:center;margin-bottom:11px;font-size:.88rem}
+  .stat .k{font-weight:900;letter-spacing:.06em}
+  .stat .v{text-align:right;color:var(--muted);font-weight:700}
+  .stat .bar{height:9px}
+  .evo{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .evo .form{flex:1;min-width:84px;text-align:center;padding:14px 8px;border-radius:16px;
+    border:1px solid var(--line);background:rgba(255,255,255,.03)}
+  .evo .form.now{border-color:rgba(255,209,102,.6);background:rgba(255,209,102,.08);box-shadow:0 0 24px rgba(255,209,102,.14)}
+  .evo .form svg{width:44px;height:44px}
+  .evo .form .fn{font-weight:800;font-size:.9rem;margin-top:6px}
+  .evo .form .fl{color:var(--faint);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+  .evo .arrow{color:var(--a2);font-weight:900}
+
+  .demo-panel{border-radius:26px;border:1px solid rgba(255,255,255,.24);overflow:hidden;
+    background:linear-gradient(165deg,var(--deep),var(--deep2) 72%);box-shadow:0 26px 60px rgba(0,0,0,.5);padding:24px}
+  .demo-panel .panel-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .demo-panel h4{margin:0;font-size:1.1rem}
+  .demo-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:22px;align-items:start}
+  @media(max-width:760px){.demo-grid{grid-template-columns:1fr}}
+  .demo-visual{background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .demo-visual svg{width:100%;height:auto;display:block}
+  .check-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .check-list li{display:flex;gap:11px;align-items:flex-start;color:var(--muted);line-height:1.5;font-size:.94rem}
+  .check-list .tick{flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-weight:900;font-size:.85rem;
+    background:linear-gradient(135deg,var(--green),var(--cyan));color:#06251a}
+  .check-list b{color:var(--ink)}
+  .size-row{margin-bottom:14px}
+  .size-row .lbl{display:flex;justify-content:space-between;gap:10px;font-size:.86rem;color:var(--muted);margin-bottom:6px;flex-wrap:wrap}
+  .size-row .lbl b{color:var(--ink)}
+  input[type="range"]{width:100%;min-height:44px;accent-color:var(--a1);cursor:pointer}
+  .readout{font-family:ui-monospace,Menlo,Consolas,monospace;background:rgba(0,0,0,.35);border:1px solid var(--line);
+    border-radius:14px;padding:16px;font-size:.88rem;line-height:1.75;color:#c9f7ff;overflow-wrap:anywhere}
+  .readout .k{color:var(--faint)}
+  .transcript{display:grid;gap:12px}
+  .bubble{border-radius:16px;padding:14px 16px;line-height:1.55;font-size:.95rem;max-width:88%}
+  .bubble .who{display:block;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;font-weight:800;margin-bottom:5px}
+  .bubble.coach{background:rgba(83,233,255,.1);border:1px solid rgba(83,233,255,.35)}
+  .bubble.coach .who{color:var(--cyan)}
+  .bubble.you{background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.35);margin-left:auto}
+  .bubble.you .who{color:var(--gold)}
+  .bubble.feedback{background:rgba(93,242,166,.09);border:1px solid rgba(93,242,166,.35)}
+  .bubble.feedback .who{color:var(--green)}
+  .counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:12px;margin-top:16px}
+  .count{border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center;background:rgba(255,255,255,.03)}
+  .count .n{font-size:1.9rem;font-weight:900;color:var(--a1)}
+  .count .l{color:var(--muted);font-size:.82rem;font-weight:700;margin-top:2px}
+  .skel-anim{transform-origin:160px 60px;animation:squat 3.2s ease-in-out infinite}
+  @keyframes squat{0%,100%{transform:translateY(0)}50%{transform:translateY(16px)}}
+  .rec-dot{animation:blink 1.4s steps(2,start) infinite}
+  @keyframes blink{50%{opacity:.15}}
+  .sweep-anim{transform-origin:160px 128px;animation:sweep 5s ease-in-out infinite alternate}
+  @keyframes sweep{from{transform:rotate(-32deg)}to{transform:rotate(32deg)}}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .card,.bar i{transition:none}
+    .tilt{transform:none !important}
+    .slot.opening .scene,.slot.opening .pack-top,.slot.opening .pack-body,.peek-scene,
+    .skel-anim,.sweep-anim,.rec-dot,.burst i{animation:none !important}
+  }
+</style>
+</head>
+<body class="mode-packs">
+<div class="wrap">
+  <div id="deck-view">
+    <p class="kicker">Sum's project deck · Booster series</p>
+    <h1>Portfolio <span class="grad">Showcases</span></h1>
+    <p class="lede">Seven projects in six sealed holographic packs. Tear the top off, pull the card out, flip it over — then open the full showcase inside. The gold-trimmed Health RPG pack is a double pull: Motion, its tracking module, is tucked in behind it.</p>
+    <p class="hint"><b>How to open:</b> drag or swipe across the dashed tear strip at the top of a pack (or just tap it, or Tab to it and press Enter). Once the card is out, move your pointer over it for the foil shine and click / tap to flip. <b>Health RPG + Motion share one 2-card pack</b> — tear it and both cards come out, each with its own flip and showcase.</p>
+    <div class="controls">
+      <div class="mode-toggle" role="group" aria-label="Deck mode">
+        <button type="button" id="mode-packs" aria-pressed="true">✦ Packs</button>
+        <button type="button" id="mode-cards" aria-pressed="false">Cards</button>
+      </div>
+      <button type="button" class="btn primary" id="open-all">Rip 'em all open</button>
+      <button type="button" class="btn" id="reseal">Reseal packs</button>
+      <span class="pack-count" id="pack-count" aria-live="polite"></span>
+    </div>
+    <p class="art-note">Card creatures are placeholders in Sum's helper style — final art by Sum later.</p>
+    <div class="deck" id="deck"></div>
+  </div>
+  <div id="showcases"></div>
+</div>
+<script>
+(function(){
+"use strict";
+var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ============ Card art: geometric creatures in Sum's DelveUnder helper style ============
+   Style DNA from Sum's helper sketch + v3 sprites: bold geometric body, flat saturated
+   fill, ink sketch outline, free-flowing lines (hatching, hover sketch, ribbons),
+   little eyes, floating arms with digit marks, stick legs, antennae, triangle ears/feet.
+   Each creature is drawn in a local 200x175 box and reused on the card front,
+   the pack emblem, and the showcase hero motif. */
+var INK = "#211d33", CREAM = "#fff6e8";
+
+function hatch(cx, cy, r0, r1, color, n, a0, a1){
+  var s = "", i, a;
+  for(i=0;i<n;i++){ a = (a0 + (a1-a0)*(n===1?0:i/(n-1))) * Math.PI/180;
+    s += '<line x1="'+(cx+r0*Math.sin(a)).toFixed(1)+'" y1="'+(cy-r0*Math.cos(a)).toFixed(1)
+       + '" x2="'+(cx+r1*Math.sin(a)).toFixed(1)+'" y2="'+(cy-r1*Math.cos(a)).toFixed(1)+'"/>'; }
+  return '<g stroke="'+color+'" stroke-width="2" stroke-linecap="round" opacity=".65">'+s+'</g>';
+}
+function hoverSketch(cx, y, w, color){
+  return '<g fill="none" stroke="'+color+'" stroke-width="2.4" stroke-linecap="round" opacity=".55">'
+    +'<path d="M'+(cx-w/2)+' '+y+' C '+(cx-w/4)+' '+(y-4)+' '+(cx+w/4)+' '+(y-4)+' '+(cx+w/2)+' '+y+'"/>'
+    +'<path d="M'+(cx-w/3)+' '+(y+7)+' C '+(cx-w/6)+' '+(y+4)+' '+(cx+w/6)+' '+(y+4)+' '+(cx+w/3)+' '+(y+7)+'"/></g>';
+}
+/* floating arm: ink-outlined tube so it reads on the dark card, hand blob + digit marks */
+function floatArm(sx, sy, hx, hy, bend, handColor){
+  var mx = (sx+hx)/2 + bend, my = (sy+hy)/2 - Math.abs(bend)*0.4;
+  var d = 'M'+sx+' '+sy+' Q'+mx+' '+my+' '+hx+' '+hy;
+  return '<path d="'+d+'" fill="none" stroke="'+INK+'" stroke-width="8" stroke-linecap="round"/>'
+    +'<path d="'+d+'" fill="none" stroke="'+CREAM+'" stroke-width="3.6" stroke-linecap="round"/>'
+    +'<circle cx="'+hx+'" cy="'+hy+'" r="8" fill="'+handColor+'" stroke="'+INK+'" stroke-width="2.6"/>'
+    +'<path d="M'+(hx-3)+' '+(hy-2)+' l3 2 M'+(hx+1)+' '+(hy+2)+' l3 -1" stroke="'+INK+'" stroke-width="1.7" stroke-linecap="round"/>';
+}
+function limb(x1, y1, x2, y2, x3, y3, color){
+  var d = 'M'+x1+' '+y1+' L'+x2+' '+y2+' L'+x3+' '+y3;
+  return '<path d="'+d+'" fill="none" stroke="'+INK+'" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'
+    +'<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>';
+}
+function eye(cx, cy, r){
+  return '<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#fff" stroke="'+INK+'" stroke-width="2.4"/>'
+    +'<circle cx="'+(cx+r*0.18)+'" cy="'+cy+'" r="'+(r*0.42)+'" fill="'+INK+'"/>';
+}
+function smile(cx, cy, w){
+  return '<path d="M'+(cx-w/2)+' '+cy+' C '+(cx-w/4)+' '+(cy+w*0.42)+' '+(cx+w/4)+' '+(cy+w*0.42)+' '+(cx+w/2)+' '+cy
+    +'" fill="none" stroke="'+INK+'" stroke-width="2.6" stroke-linecap="round"/>';
+}
+function triFoot(cx, cy, color){
+  return '<path d="M'+(cx-13)+' '+(cy+5)+' L'+(cx+13)+' '+(cy+5)+' L'+cx+' '+(cy-7)+' Z" fill="'+color
+    +'" stroke="'+INK+'" stroke-width="2.4" stroke-linejoin="round"/>';
+}
+function digitMarks(x, y, flip){
+  var f = flip ? -1 : 1;
+  return '<path d="M'+x+' '+y+' l'+(6*f)+' 3 M'+x+' '+(y+8)+' l'+(6*f)+' -2" stroke="'+INK
+    +'" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>';
+}
+
+/* ---- 001 Health RPG: faceted heart-diamond mech, XP belly, chevron ears ---- */
+function cHealth(){
+  return hatch(100, 66, 62, 76, "#53e9ff", 9, -72, 72)
+  +'<path d="M34 56 L52 36 L70 56 M130 56 L148 36 L166 56" fill="none" stroke="#ffd166" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
+  + floatArm(54, 90, 24, 60, -14, "#ff6fd8") + floatArm(146, 90, 176, 60, 14, "#ff6fd8")
+  +'<path d="M100 54 C100 42 92 40 94 31" fill="none" stroke="'+INK+'" stroke-width="3.4" stroke-linecap="round"/>'
+  +'<circle cx="97" cy="26" r="7" fill="#ffd166" stroke="'+INK+'" stroke-width="2.6"/>'
+  +'<path d="M86 138 L76 160 M114 138 L124 160" stroke="'+INK+'" stroke-width="5" stroke-linecap="round"/>'
+  + triFoot(74, 164, "#ffd166") + triFoot(126, 164, "#ffd166")
+  +'<path d="M100 152 L50 94 L39 60 L64 35 L100 54 L136 35 L161 60 L150 94 Z" fill="#ff6fd8" stroke="'+INK+'" stroke-width="3.6" stroke-linejoin="round"/>'
+  +'<path d="M100 152 L50 94 L39 60 L64 35 L100 54 Z" fill="#ff93e2" opacity=".8"/>'
+  +'<path d="M100 152 L150 94 L161 60 L136 35 L100 54 Z" fill="#9d7bff" opacity=".5"/>'
+  + eye(74, 70, 8) + eye(126, 70, 8)
+  +'<path d="M100 80 L113 94 L100 108 L87 94 Z" fill="'+CREAM+'" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'
+  +'<circle cx="100" cy="94" r="4.4" fill="#53e9ff"/>'
+  +'<rect x="66" y="114" width="68" height="17" rx="8.5" fill="'+INK+'" stroke="'+CREAM+'" stroke-width="2.2"/>'
+  +'<rect x="71" y="118.5" width="40" height="8" rx="4" fill="#5df2a6"/>'
+  +'<path d="M84 118 v9 M97 118 v9 M110 118 v9" stroke="'+INK+'" stroke-width="2"/>'
+  + digitMarks(54, 88, false) + digitMarks(146, 88, true);
+}
+
+/* ---- 002 Motion: joint-dot skeleton, triangle torso, mid-squat ---- */
+function cMotion(){
+  var joints = [[76,68],[124,68],[48,86],[152,86],[58,128],[142,128],[100,110]];
+  var s = hatch(100, 44, 34, 44, "#5df2a6", 7, -64, 64)
+  + limb(76, 68, 48, 86, 64, 110, "#5df2a6") + limb(124, 68, 152, 86, 136, 110, "#5df2a6")
+  + limb(100, 110, 58, 128, 68, 156, "#53e9ff") + limb(100, 110, 142, 128, 132, 156, "#53e9ff")
+  +'<path d="M68 58 L132 58 L100 112 Z" fill="#2fbf8f" stroke="'+INK+'" stroke-width="3.6" stroke-linejoin="round"/>'
+  +'<path d="M82 70 L118 70 L100 98 Z" fill="none" stroke="'+CREAM+'" stroke-width="2.2" stroke-linejoin="round" opacity=".8"/>'
+  +'<circle cx="100" cy="36" r="19" fill="'+CREAM+'" stroke="'+INK+'" stroke-width="3.6"/>'
+  +'<path d="M82 30 C90 20 110 20 118 30" fill="none" stroke="#2fbf8f" stroke-width="6" stroke-linecap="round"/>'
+  +'<path d="M118 28 C128 24 132 30 130 38" fill="none" stroke="#2fbf8f" stroke-width="4" stroke-linecap="round"/>'
+  + eye(93, 38, 4.6) + eye(107, 38, 4.6) + smile(100, 46, 12)
+  +'<circle cx="64" cy="110" r="8" fill="'+CREAM+'" stroke="'+INK+'" stroke-width="2.6"/>'
+  +'<circle cx="136" cy="110" r="8" fill="'+CREAM+'" stroke="'+INK+'" stroke-width="2.6"/>'
+  + triFoot(68, 162, "#ffd166") + triFoot(132, 162, "#ffd166");
+  joints.forEach(function(j){ s += '<circle cx="'+j[0]+'" cy="'+j[1]+'" r="6.4" fill="#ffd166" stroke="'+INK+'" stroke-width="2.4"/>'; });
+  s += '<g fill="#5df2a6"><circle cx="30" cy="52" r="3"/><circle cx="172" cy="58" r="3"/><circle cx="160" cy="140" r="2.6"/><circle cx="38" cy="142" r="2.6"/></g>'
+     + digitMarks(52, 98, false) + digitMarks(148, 98, true);
+  return s;
+}
+
+/* ---- The five DelveUnder helpers, Sum's v3 geometry in a 68x68 box ---- */
+function guideMini(){
+  return '<path d="M10 38 C4 40 2 34 6 31 M58 38 C64 40 66 34 62 31" fill="none" stroke="'+INK+'" stroke-width="2.6" stroke-linecap="round"/>'
+  +'<circle cx="7" cy="36" r="3.4" fill="#69b84a" stroke="'+INK+'" stroke-width="1.8"/>'
+  +'<circle cx="61" cy="36" r="3.4" fill="#69b84a" stroke="'+INK+'" stroke-width="1.8"/>'
+  +'<path d="M34 4 L40 20 L58 15 L45 28 L55 43 L38 38 L34 56 L29 38 L12 44 L22 29 L9 16 L27 20 Z" fill="#69b84a" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/>'
+  +'<rect x="22" y="11" width="10" height="7" rx="2" fill="#fff" stroke="'+INK+'" stroke-width="1.6"/>'
+  +'<rect x="36" y="11" width="10" height="7" rx="2" fill="#fff" stroke="'+INK+'" stroke-width="1.6"/>'
+  +'<circle cx="27" cy="14.5" r="1.4" fill="'+INK+'"/><circle cx="41" cy="14.5" r="1.4" fill="'+INK+'"/>'
+  +'<path d="M28 32 C31 35 36 35 39 31" fill="none" stroke="'+INK+'" stroke-width="2" stroke-linecap="round"/>'
+  +'<path d="M24 42 l3 2 M41 42 l-3 2" stroke="'+INK+'" stroke-width="1.6" stroke-linecap="round"/>';
+}
+function engineerMini(){
+  return '<path d="M8 34 C3 36 2 30 6 28 M60 34 C65 36 66 30 62 28" fill="none" stroke="'+INK+'" stroke-width="2.6" stroke-linecap="round"/>'
+  +'<circle cx="6" cy="32" r="3.4" fill="#1f8ac0" stroke="'+INK+'" stroke-width="1.8"/>'
+  +'<circle cx="62" cy="32" r="3.4" fill="#1f8ac0" stroke="'+INK+'" stroke-width="1.8"/>'
+  +'<path d="M15 10 C23 6 29 8 34 12 C39 8 46 6 53 10 L53 42 C46 38 39 40 34 44 C29 40 22 38 15 42 Z" fill="#1f8ac0" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/>'
+  +'<path d="M34 12 L34 44" stroke="'+INK+'" stroke-width="1.6"/>'
+  +'<path d="M20 17 L28 15 M20 24 L28 22 M20 31 L27 29 M40 15 L48 17 M40 22 L48 24" stroke="#FBF6EA" stroke-width="2" stroke-linecap="round"/>'
+  +'<path d="M18 52 C26 49 42 49 50 52 M22 57 C29 55 39 55 46 57" fill="none" stroke="'+INK+'" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>';
+}
+function visualMini(){
+  return '<path d="M8 14 L20 14 L13 26 Z M60 14 L48 14 L55 26 Z" fill="#f07d1a" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/>'
+  +'<path d="M14 18 L54 18 L34 50 Z" fill="#f07d1a" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/>'
+  +'<path d="M29 18 L34 10 L39 18" fill="#f07d1a" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/>'
+  +'<circle cx="28" cy="29" r="2.6" fill="#fff" stroke="'+INK+'"/><circle cx="39" cy="29" r="2.6" fill="#fff" stroke="'+INK+'"/>'
+  +'<path d="M23 48 L28 48 L25 61 Z M40 48 L45 48 L43 61 Z" fill="#f07d1a" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/>';
+}
+function debuggerMini(){
+  var petal = 'M34 37 C21 31 19 11 34 5 C49 11 47 31 34 37 Z', s = '<g transform="translate(34 34) scale(.9) translate(-34 -34)">';
+  [0,120,240].forEach(function(r){
+    s += '<g transform="rotate('+r+' 34 34)"><path d="'+petal+'" fill="#f3eafd" stroke="'+INK+'" stroke-width="11" stroke-linejoin="round"/>'
+       + '<path d="'+petal+'" fill="#f3eafd" stroke="#9b5de5" stroke-width="8.4" stroke-linejoin="round"/></g>';
+  });
+  return s + '</g><circle cx="34" cy="34" r="4" fill="#F2C14E" stroke="'+INK+'" stroke-width="1.8"/>';
+}
+function benchMini(){
+  return '<path d="M34 12 L34 3" stroke="'+INK+'" stroke-width="2.6" stroke-linecap="round"/>'
+  +'<circle cx="34" cy="3" r="2.6" fill="#B3402A" stroke="'+INK+'"/>'
+  +'<path d="M26 7 C29 4 39 4 42 7 M23 10 C28 6 40 6 45 10" fill="none" stroke="#2F5D8A" stroke-width="1.8" stroke-linecap="round"/>'
+  +'<path d="M34 12 L54 23 L54 46 L34 58 L14 46 L14 23 Z" fill="#14663f" stroke="'+INK+'" stroke-width="2" stroke-linejoin="round"/>'
+  +'<path d="M18 37 C23 25 27 25 31 37 C35 49 39 49 43 37 C46 29 49 29 51 35" fill="none" stroke="#F2C14E" stroke-width="3" stroke-linecap="round"/>'
+  +'<path d="M14 30 L5 24 M54 30 L63 24 M22 54 L16 63 M46 54 L52 63" stroke="'+INK+'" stroke-width="2.4" stroke-linecap="round"/>'
+  +'<circle cx="5" cy="24" r="2.4" fill="#B3402A"/><circle cx="63" cy="24" r="2.4" fill="#B3402A"/>';
+}
+
+/* ---- 003 DelveUnder: the five helpers around a peeled page ---- */
+function cDelve(){
+  return '<path d="M60 80 L140 72 L145 150 L65 157 Z" fill="'+CREAM+'" stroke="'+INK+'" stroke-width="3.2" stroke-linejoin="round"/>'
+  +'<path d="M140 72 L122 74 L138 90 Z" fill="#ffd166" stroke="'+INK+'" stroke-width="2.4" stroke-linejoin="round"/>'
+  +'<g stroke="#f07d1a" stroke-width="3" fill="none" stroke-linecap="round"><path d="M76 138 H98 L110 120 H130"/><path d="M76 102 H92 L104 116"/><circle cx="76" cy="138" r="4" fill="#f07d1a"/><circle cx="130" cy="120" r="4" fill="#f07d1a"/></g>'
+  +'<rect x="96" y="106" width="22" height="22" rx="4" fill="#1c1038" stroke="#1f8ac0" stroke-width="2.4"/>'
+  +'<g transform="translate(66,-4) scale(.92)">'+benchMini()+'</g>'
+  +'<g transform="translate(2,26) scale(.94)">'+guideMini()+'</g>'
+  +'<g transform="translate(134,24) scale(.94)">'+engineerMini()+'</g>'
+  +'<g transform="translate(0,100) scale(.94)">'+visualMini()+'</g>'
+  +'<g transform="translate(136,102) scale(.94)">'+debuggerMini()+'</g>';
+}
+
+/* ---- 004 VHS: cassette creature, reel eyes, Möbius tape ribbon ---- */
+function cVhs(){
+  var ribbon = 'M148 62 C186 22 200 58 170 76 C144 92 126 52 152 38';
+  return '<path d="'+ribbon+'" fill="none" stroke="'+INK+'" stroke-width="14" stroke-linecap="round"/>'
+  +'<path d="'+ribbon+'" fill="none" stroke="#ff6fd8" stroke-width="9" stroke-linecap="round"/>'
+  +'<path d="'+ribbon+'" fill="none" stroke="'+CREAM+'" stroke-width="2" stroke-dasharray="5 7" stroke-linecap="round"/>'
+  + hatch(52, 52, 22, 32, "#ffd166", 5, -60, 20)
+  + floatArm(32, 100, 12, 76, -10, "#ffd166") + floatArm(168, 104, 188, 88, 10, "#ffd166")
+  +'<path d="M36 62 L52 44 L60 64 Z M164 62 L148 44 L140 64 Z" fill="#ffd166" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'
+  +'<path d="M74 140 L68 158 M126 140 L132 158" stroke="'+INK+'" stroke-width="5" stroke-linecap="round"/>'
+  + triFoot(66, 162, "#ff8a5c") + triFoot(134, 162, "#ff8a5c")
+  +'<rect x="28" y="58" width="144" height="84" rx="14" fill="#ff8a5c" stroke="'+INK+'" stroke-width="3.6"/>'
+  +'<path d="M28 118 H172 V128 Q172 142 158 142 H42 Q28 142 28 128 Z" fill="#ffd166"/>'
+  +'<rect x="44" y="72" width="112" height="40" rx="10" fill="'+CREAM+'" stroke="'+INK+'" stroke-width="2.8"/>'
+  +'<path d="M72 92 H128" stroke="'+INK+'" stroke-width="5" stroke-linecap="round"/>'
+  +'<circle cx="72" cy="92" r="16" fill="#fff" stroke="'+INK+'" stroke-width="3"/>'
+  +'<circle cx="128" cy="92" r="16" fill="#fff" stroke="'+INK+'" stroke-width="3"/>'
+  +'<g stroke="'+INK+'" stroke-width="3" stroke-linecap="round"><path d="M72 80 V104 M60 92 H84 M128 80 V104 M116 92 H140"/></g>'
+  +'<circle cx="72" cy="92" r="4.4" fill="'+INK+'"/><circle cx="128" cy="92" r="4.4" fill="'+INK+'"/>'
+  + smile(100, 124, 26)
+  +'<g stroke="'+INK+'" stroke-width="2" stroke-linecap="round" opacity=".55"><path d="M40 130 h16 M144 130 h16"/></g>'
+  + digitMarks(38, 66, false);
+}
+
+/* ---- 005 Canon: pentagon camera, lens eye, crescent antenna, tripod legs ---- */
+function cCanon(){
+  var blades = "", i, a;
+  for(i=0;i<6;i++){ a = i*Math.PI/3 + .4;
+    blades += '<line x1="'+(100+33*Math.cos(a)).toFixed(1)+'" y1="'+(92+33*Math.sin(a)).toFixed(1)
+            + '" x2="'+(100+24*Math.cos(a+.55)).toFixed(1)+'" y2="'+(92+24*Math.sin(a+.55)).toFixed(1)+'"/>'; }
+  return floatArm(48, 96, 20, 74, -12, "#5df2a6") + floatArm(152, 100, 180, 84, 12, "#5df2a6")
+  +'<path d="M100 26 C112 16 122 14 130 16" fill="none" stroke="'+INK+'" stroke-width="3.4" stroke-linecap="round"/>'
+  +'<path d="M146 2 A17 17 0 1 0 146 34 A13 13 0 1 1 146 2 Z" fill="#ffd166" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'
+  + limb(78, 130, 62, 148, 54, 162, "#a7abd0") + limb(122, 130, 138, 148, 146, 162, "#a7abd0")
+  +'<path d="M100 132 L100 160" stroke="'+INK+'" stroke-width="8" stroke-linecap="round"/>'
+  +'<path d="M100 132 L100 160" stroke="#a7abd0" stroke-width="4" stroke-linecap="round"/>'
+  + triFoot(52, 166, "#53e9ff") + triFoot(100, 166, "#53e9ff") + triFoot(148, 166, "#53e9ff")
+  +'<path d="M44 60 L26 46 L34 70 Z M156 60 L174 46 L166 70 Z" fill="#5df2a6" stroke="'+INK+'" stroke-width="2.6" stroke-linejoin="round"/>'
+  +'<path d="M100 24 L157 59 L147 133 L53 133 L43 59 Z" fill="#2f9fd8" stroke="'+INK+'" stroke-width="3.6" stroke-linejoin="round"/>'
+  +'<path d="M100 24 L157 59 L100 66 L43 59 Z" fill="#53e9ff" opacity=".55"/>'
+  +'<path d="M100 24 L53 133 L43 59 Z" fill="#8fd8ff" opacity=".45"/>'
+  +'<rect x="56" y="66" width="17" height="12" rx="3" fill="#ffd166" stroke="'+INK+'" stroke-width="2.2"/>'
+  +'<circle cx="140" cy="72" r="4.6" fill="#ff6f91" stroke="'+INK+'" stroke-width="2"/>'
+  +'<circle cx="100" cy="92" r="35" fill="'+CREAM+'" stroke="'+INK+'" stroke-width="3.4"/>'
+  +'<g stroke="'+INK+'" stroke-width="2.6" stroke-linecap="round">'+blades+'</g>'
+  +'<circle cx="100" cy="92" r="23" fill="#123a5c" stroke="'+INK+'" stroke-width="2.6"/>'
+  +'<circle cx="100" cy="92" r="13" fill="#53e9ff"/>'
+  +'<circle cx="100" cy="92" r="5.6" fill="'+INK+'"/>'
+  +'<circle cx="94" cy="85" r="3.6" fill="#fff"/>'
+  +'<circle cx="62" cy="116" r="5" fill="#ff6fd8" opacity=".75"/><circle cx="138" cy="116" r="5" fill="#ff6fd8" opacity=".75"/>'
+  + digitMarks(58, 122, false) + digitMarks(142, 122, true);
+}
+
+/* ---- 006 Pico: chip creature, pin legs, servo horn, pan arcs ---- */
+function cPico(){
+  var pins = "", y;
+  [76,96,116].forEach(function(py){
+    pins += '<path d="M58 '+py+' H42 M142 '+py+' H158" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>'
+          + '<path d="M58 '+py+' H42 M142 '+py+' H158" stroke="#ffd166" stroke-width="3.4" stroke-linecap="round"/>';
+  });
+  [72,90,110,128].forEach(function(px){
+    pins += '<path d="M'+px+' 136 V154" stroke="'+INK+'" stroke-width="7" stroke-linecap="round"/>'
+          + '<path d="M'+px+' 136 V154" stroke="#ffd166" stroke-width="3.4" stroke-linecap="round"/>'
+          + '<circle cx="'+px+'" cy="158" r="4.6" fill="#ffd166" stroke="'+INK+'" stroke-width="2.2"/>';
+  });
+  return '<path d="M26 96 A78 78 0 0 1 174 96" fill="none" stroke="#ffb35c" stroke-width="3" stroke-dasharray="6 8" stroke-linecap="round"/>'
+  +'<path d="M14 108 A92 92 0 0 1 186 108" fill="none" stroke="#ff6f91" stroke-width="2.6" stroke-dasharray="3 9" stroke-linecap="round" opacity=".8"/>'
+  +'<path d="M174 96 L160 88 L164 104 Z M26 96 L40 88 L36 104 Z" fill="#ffb35c" stroke="'+INK+'" stroke-width="2.2" stroke-linejoin="round"/>'
+  + floatArm(60, 104, 34, 84, -10, "#53e9ff") + floatArm(140, 104, 166, 84, 10, "#53e9ff")
+  + pins
+  +'<path d="M62 46 Q100 20 138 46 L129 57 Q100 40 71 57 Z" fill="#ffd166" stroke="'+INK+'" stroke-width="3" stroke-linejoin="round"/>'
+  +'<circle cx="76" cy="45" r="3.4" fill="'+CREAM+'" stroke="'+INK+'" stroke-width="1.8"/>'
+  +'<circle cx="124" cy="45" r="3.4" fill="'+CREAM+'" stroke="'+INK+'" stroke-width="1.8"/>'
+  +'<circle cx="100" cy="42" r="6" fill="'+CREAM+'" stroke="'+INK+'" stroke-width="2.4"/>'
+  +'<path d="M96 42 h8 M100 38 v8" stroke="'+INK+'" stroke-width="2"/>'
+  +'<rect x="58" y="58" width="84" height="78" rx="13" fill="#ff6f91" stroke="'+INK+'" stroke-width="3.6"/>'
+  +'<path d="M58 92 H142 V123 Q142 136 129 136 H71 Q58 136 58 123 Z" fill="#ffb35c" opacity=".65"/>'
+  + eye(84, 84, 7.4) + eye(116, 84, 7.4) + smile(100, 96, 18)
+  +'<circle cx="100" cy="118" r="11" fill="#123a5c" stroke="'+INK+'" stroke-width="2.6"/>'
+  +'<circle cx="100" cy="118" r="5.4" fill="#53e9ff"/><circle cx="96.5" cy="114.5" r="2" fill="#fff"/>'
+  + digitMarks(66, 66, false) + digitMarks(134, 66, true);
+}
+
+/* ---- 007 AstroLog: crescent + star in orbit ribbons, schematic chart dots ---- */
+function cAstro(){
+  return '<g stroke="#53e9ff" stroke-width="2" fill="none" opacity=".85"><path d="M22 40 L48 26 L74 38 M30 140 L54 152"/></g>'
+  +'<g fill="#fff"><circle cx="22" cy="40" r="3"/><circle cx="48" cy="26" r="3.6"/><circle cx="74" cy="38" r="2.8"/><circle cx="30" cy="140" r="2.8"/><circle cx="54" cy="152" r="3.2"/><circle cx="176" cy="34" r="2.6"/><circle cx="186" cy="128" r="2.8"/></g>'
+  +'<ellipse cx="100" cy="90" rx="86" ry="31" transform="rotate(-18 100 90)" fill="none" stroke="'+INK+'" stroke-width="9"/>'
+  +'<ellipse cx="100" cy="90" rx="86" ry="31" transform="rotate(-18 100 90)" fill="none" stroke="#53e9ff" stroke-width="4.6"/>'
+  +'<path d="M122 30 A54 54 0 1 0 122 150 A42 42 0 1 1 122 30 Z" fill="#c9b8ff" stroke="'+INK+'" stroke-width="3.6" stroke-linejoin="round"/>'
+  +'<path d="M122 30 A54 54 0 1 0 60 128 A42 42 0 0 1 122 30 Z" fill="#8fb8ff" opacity=".5"/>'
+  + eye(64, 80, 7.6) + smile(66, 98, 20)
+  +'<circle cx="50" cy="96" r="5" fill="#ff6fd8" opacity=".8"/>'
+  + digitMarks(44, 116, false)
+  +'<path d="M146 38 L154 60 L176 68 L154 76 L146 98 L138 76 L116 68 L138 60 Z" fill="#ffd166" stroke="'+INK+'" stroke-width="3" stroke-linejoin="round"/>'
+  + eye(146, 68, 5.4)
+  + floatArm(84, 128, 118, 140, 8, "#ffd166")
+  +'<g transform="rotate(-24 140 132)"><path d="M122 124 L158 118 L158 142 L122 138 Z" fill="#2f5d8a" stroke="'+INK+'" stroke-width="2.8" stroke-linejoin="round"/>'
+  +'<ellipse cx="158" cy="130" rx="5" ry="12" fill="#53e9ff" stroke="'+INK+'" stroke-width="2.4"/></g>'
+  +'<ellipse cx="100" cy="90" rx="86" ry="31" transform="rotate(16 100 90)" fill="none" stroke="#ff6fd8" stroke-width="3" stroke-dasharray="7 9" stroke-linecap="round" opacity=".85"/>'
+  + triFoot(72, 162, "#8fb8ff") + triFoot(112, 162, "#8fb8ff");
+}
+
+var CREATURES = {health:cHealth, motion:cMotion, delveunder:cDelve, vhs:cVhs,
+                 canon:cCanon, pico:cPico, astro:cAstro};
+function creature(id){ return CREATURES[id](); }
+
+function artScene(id, bg, accent, label){
+  return '<svg viewBox="0 0 320 188" role="img" aria-label="'+label+'">'
+  +'<rect width="320" height="188" fill="'+bg+'"/>'
+  +'<circle cx="160" cy="92" r="80" fill="none" stroke="'+accent+'" stroke-width="2" stroke-dasharray="4 8" opacity=".4"/>'
+  +'<circle cx="160" cy="92" r="62" fill="none" stroke="'+accent+'" stroke-width="1.6" opacity=".22"/>'
+  +'<g fill="'+accent+'" opacity=".8"><circle cx="36" cy="34" r="2.2"/><circle cx="286" cy="28" r="2"/><circle cx="298" cy="140" r="2.2"/><circle cx="26" cy="150" r="1.8"/></g>'
+  +'<g transform="translate(57,3) scale(1.03)">'+creature(id)+'</g>'
+  + hoverSketch(160, 178, 150, accent)
+  +'</svg>';
+}
+function artHealth(){ return artScene("health", "#141a45", "#53e9ff",
+  "Geometric heart-diamond mech creature with an XP-bar belly, chevron ears and floating arms"); }
+function artMotion(){ return artScene("motion", "#0a2430", "#5df2a6",
+  "Joint-dot skeleton creature with a triangle torso, mid-squat, gold joint circles"); }
+function artUnder(){ return artScene("delveunder", "#221242", "#ffb35c",
+  "The five DelveUnder helpers — star, book, triangle, ribbon knot and hexagon — gathered around a peeled page"); }
+function artVhs(){ return artScene("vhs", "#2b1230", "#ff8a5c",
+  "Cassette creature with tape-reel eyes and a pink tape ribbon flowing in a loop"); }
+function artCanon(){ return artScene("canon", "#0a2438", "#53e9ff",
+  "Pentagon camera creature with a big lens eye, crescent-moon antenna and tripod legs"); }
+function artPico(){ return artScene("pico", "#241038", "#ff6f91",
+  "Chip creature with pin legs and a servo horn, pan-arc motion lines sweeping around it"); }
+function artAstro(){ return artScene("astro", "#0a1038", "#8fb8ff",
+  "Schematic crescent-and-star creature wrapped in orbit ribbons with star-chart dots — a diagram, not a photograph"); }
+
+/* Motion demo panel keeps its animated tracking skeleton (demo illustration) */
+function skeletonSVG(cls){return '<svg viewBox="0 0 320 210" role="img" aria-label="Demo skeleton pose-tracking illustration">'
++'<rect width="320" height="210" fill="#081a24"/>'
++'<g stroke="#5df2a6" stroke-opacity=".25"><path d="M0 52 H320 M0 104 H320 M0 156 H320 M64 0 V210 M128 0 V210 M192 0 V210 M256 0 V210"/></g>'
++'<ellipse cx="160" cy="188" rx="86" ry="10" fill="#5df2a6" opacity=".14"/>'
++'<g class="'+(cls||"")+'"><g stroke="#53e9ff" stroke-width="5" stroke-linecap="round" fill="none">'
++'<path d="M160 52 L160 104"/><path d="M160 66 L118 92 L104 126"/><path d="M160 66 L202 92 L216 126"/>'
++'<path d="M160 104 L132 140 L126 182"/><path d="M160 104 L188 140 L194 182"/></g>'
++'<circle cx="160" cy="36" r="15" fill="none" stroke="#5df2a6" stroke-width="4"/>'
++'<g fill="#ffd166"><circle cx="160" cy="52" r="5"/><circle cx="118" cy="92" r="5"/><circle cx="202" cy="92" r="5"/>'
++'<circle cx="104" cy="126" r="5"/><circle cx="216" cy="126" r="5"/><circle cx="160" cy="104" r="5"/>'
++'<circle cx="132" cy="140" r="5"/><circle cx="188" cy="140" r="5"/><circle cx="126" cy="182" r="5"/><circle cx="194" cy="182" r="5"/></g></g>'
++'<g font-family="ui-monospace,monospace" font-size="10" fill="#8ff3c9"><text x="18" y="28">BODY + HANDS</text><text x="216" y="28">DEPTH LOCK</text><text x="18" y="198">FORM CHECK · DEMO</text></g>'
++'<g stroke="#5df2a6" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M14 30 V14 H30"/><path d="M290 14 H306 V30"/><path d="M306 180 V196 H290"/><path d="M30 196 H14 V180"/></g></svg>';}
+
+/* Pack emblems + showcase hero motif reuse the same creature */
+function emblemDouble(){
+  return '<svg viewBox="0 0 184 124" aria-hidden="true">'
+  +'<circle cx="56" cy="62" r="53" fill="rgba(0,0,0,.32)" stroke="rgba(255,209,102,.85)" stroke-width="2"/>'
+  +'<circle cx="128" cy="62" r="53" fill="rgba(0,0,0,.32)" stroke="rgba(93,242,166,.85)" stroke-width="2"/>'
+  +'<circle cx="56" cy="62" r="45" fill="none" stroke="#53e9ff" stroke-width="2" stroke-dasharray="4 6"/>'
+  +'<circle cx="128" cy="62" r="45" fill="none" stroke="#5df2a6" stroke-width="2" stroke-dasharray="4 6"/>'
+  +'<g transform="translate(3,15) scale(.53)">'+creature("health")+'</g>'
+  +'<g transform="translate(76,15) scale(.53)">'+creature("motion")+'</g></svg>';
+}
+function emblem(p){
+  return '<svg viewBox="0 0 120 120" aria-hidden="true">'
+  +'<circle cx="60" cy="60" r="55" fill="rgba(0,0,0,.3)" stroke="rgba(255,255,255,.45)" stroke-width="2"/>'
+  +'<circle cx="60" cy="60" r="47" fill="none" stroke="var(--a1)" stroke-width="2" stroke-dasharray="4 6"/>'
+  +'<g transform="translate(6,9) scale(.54)">'+creature(p.id)+'</g></svg>';
+}
+function heroMotif(p){
+  return '<svg viewBox="0 0 200 178" aria-hidden="true">'+creature(p.id)
+  + hoverSketch(100, 172, 120, "rgba(255,255,255,.7)")+'</svg>';
+}
+
+/* ============ Project data ============ */
+var PROJECTS = [
+{ id:"health", num:"001", repo:"https://github.com/SumChenn-Dev/health-rpg-public", repoLabel:"View repo", theme:"theme-health", name:"Health RPG",
+  stage:"Stage 1 · Recovery System", hp:"LV 24", hpLabel:"Demo level",
+  rarity:"★ Holographic Rare", type:"Recovery / RPG", stars:"★★★★★",
+  art:artHealth,
+  moves:[["Court Arena","Pickleball sessions with Start/Finished markers — XP from verified heart-rate zone-minutes, never peak HR.","COURT"],
+         ["Mech Evolution","Progress evolves your mech: Junkbot → Atom → Armored.","EVOLVE"]],
+  back:"A personal health hub with a game wrapped around it — built after foot surgery, when PT needed a better motivator than willpower. Court Arena is the latest mode.",
+  points:[["Game Mode:","System HUD, XP & quests, stats, evolving mech"],
+          ["Court Arena:","pickleball Start/Finished markers; XP from verified zone-minutes, never peak HR"],
+          ["Translation layer:","own layer above devices; real side science-backed, game side labeled"],
+          ["Home + away:","house-network sandbox with token safeguards; Tailscale away"],
+          ["Apple Health:","push landing at home; phone, watch & scale in one hub"]],
+  tech:["Local-first hub","Court Arena","Apple Health push","Tailscale away","Deterministic analysis"],
+  caption:"Card 001 — Health RPG, first pull from the shared 2-card pack, now with Court Arena pickleball mode. Numbers on the card are demo data, not Sum's real stats.",
+  tag:"The recovery game Sum built for himself: a local-first health hub where PT, home exercise, everyday movement — and now pickleball in Court Arena — earn XP, clear quests, and evolve a mech.",
+  badges:[["★ In development",""],["Personal project","v"],["Local-first","g"]],
+  storyIntro:"No dramatic origin cutscene — just a body that needed fixing, and a gamer who knew exactly what motivates him.",
+  story:[["The mechanics were off","Sum's whole-body biomechanics were off, with his right leg the main issue. Moving well wasn't just a fitness problem — the underlying mechanics needed fixing."],
+         ["Surgery, then the hard part","Surgery and a partial foot reconstruction addressed the mechanics. Then came the slower boss fight: PT, home exercise, and getting stronger — and he lagged behind after surgery."],
+         ["So he built the motivator","As a gamer motivated by game mechanics, Sum built Health RPG: a continuously developed system that turns recovery and everyday movement into quests, XP, and leveling."],
+         ["And it keeps growing","What started as motivation became a full health hub: Health RPG Motion tracks movement by camera/Kinect, Court Arena turns pickleball into a scored mode, and Apple Health data now pushes in at home."]],
+  features:[["◎","Game Mode","A System-style HUD over real life: XP and quests for PT and movement, stat pages, daily analysis, and a mech that evolves — Junkbot → Atom → Armored — as progress accumulates."],
+            ["▣","Court Arena","Pickleball gets its own arena: a session detector with explicit Start/Finished markers, heart-rate zones during play, and XP earned from verified zone-minutes — never from a peak-HR spike."],
+            ["↗","Trends, not just totals","Sleep stages and scores, activity, and heart trends with detailed graphs — plus a plain-language layer that says what the charts actually mean, without dressing it up."],
+            ["✦","Motion tracking","Health RPG Motion watches movement through a camera/Kinect setup — body and hand tracking aimed at checking how exercises are actually performed, not just whether they happened."],
+            ["⌂","Local-first, home + away","The hub lives on Sum's own desktop: a house-network sandbox with token safeguards at home, Tailscale access away, and Apple Health push landing at home alongside watch and scale data."],
+            ["◷","Translation layer","One layer Sum controls sits above whatever devices he owns, with deterministic, rules-based daily analysis. The real side stays science-backed; the game side is fictional and labeled."]],
+  demo:"health",
+  demoTitle:"Demo dashboard",
+  demoIntro:"A mock of the Game Mode dashboard so friends can see the idea. <b style='color:var(--gold)'>Every number, chart, quest, and stat here is demo/synthetic data</b> — none of it is Sum's real health data.",
+  principle:"Health RPG runs on Sum's own <b>translation layer above the devices</b> — whatever phone, watch, or scale he owns feeds one system he controls. The <b>real side stays validated and science-backed</b>, never made up; the <b>game side may be fictional, and it's labeled</b>. Court Arena XP comes from verified zone-minutes, never a peak-HR spike — invented numbers would defeat the whole point.",
+  foot:["Health RPG is an in-development personal project Sum built for his own recovery. It is not a medical product, not medical advice, and not clinically validated.",
+        "All stats, charts, quests, and levels on this page are demo/synthetic data for showing friends how it works — no real health data lives here."] },
+
+{ id:"motion", num:"002", repo:"https://github.com/SumChenn-Dev/health-rpg-motion-public", repoLabel:"View repo", theme:"theme-motion", name:"Health RPG Motion",
+  stage:"Stage 2 · Motion Module", hp:"BODY+HANDS", hpLabel:"Tracking",
+  rarity:"★ Holographic Rare", type:"Pose Tracking / PT", stars:"★★★★★",
+  art:artMotion,
+  moves:[["Skeleton Lock","Body + hand landmarks tracked in RGB and depth, live.","TRACK"],
+         ["Form Check","Squat and exercise form watched rep by rep at home.","FORM"]],
+  back:"The movement-tracking module of Health RPG: a Kinect V2 and MediaPipe watch how exercises are actually performed — not just whether they happened.",
+  points:[["RGB + depth:","Kinect V2 capture with skeleton landmarks"],
+          ["Body + hands:","full pose tracking for PT and home exercise"],
+          ["Calibration recovery:","re-locks when tracking is lost mid-set"],
+          ["Private by design:","explicit capture, no raw-video retention"]],
+  tech:["Kinect V2","MediaPipe pose","RGB + depth","Local-first","Explicit capture"],
+  caption:"Card 002 — Health RPG Motion, second pull from the Health RPG pack. The skeleton on the card is a demo illustration.",
+  tag:"A camera that watches your form so PT at home stays honest: Kinect V2 + MediaPipe pose tracking, built into Health RPG to keep recovery motivation alive.",
+  badges:[["★ In development",""],["Health RPG module","v"],["Local-first","g"]],
+  storyIntro:"Logging a set is easy. Knowing whether the set was done well is the hard part — so Sum gave the game eyes.",
+  story:[["Motivation needed proof","After foot surgery, PT and home exercise only work if the movement is right. A checkbox can't tell a good squat from a sloppy one."],
+         ["A Kinect joins the party","Motion pairs a Kinect V2's RGB + depth capture with MediaPipe pose tracking to follow body and hand landmarks in the room."],
+         ["Form, rep by rep","Squat and exercise form get tracked live, so the game can respond to how a movement actually went — not just that it happened."],
+         ["Still being tuned","Tracking quality is an ongoing boss fight: calibration recovery, tricky angles, and floor work all get worked on in the open, honestly labeled."]],
+  features:[["✦","Body + hands skeleton","Landmarks across the body and both hands, tracked together so upper- and lower-body form both count."],
+            ["▦","RGB + depth capture","Color video plus a depth map from the Kinect V2 — the system knows where you are in the room, not just in the frame."],
+            ["↺","Calibration recovery","When tracking is lost mid-set, the module works to re-lock instead of silently recording garbage."],
+            ["⌂","Local-first, explicit capture","Recording only starts when Sum starts it, processing stays on his own machine, and raw video isn't retained."],
+            ["♥","Built for PT at home","Designed around rehab exercises and home workouts — the movements that actually decide whether recovery sticks."],
+            ["⚖","Honest limits","A motivation and form-awareness tool, not a medical device. It is not clinically validated and doesn't pretend to be."]],
+  demo:"motion",
+  demoTitle:"Demo tracking view",
+  demoIntro:"An animated mock of the tracking view. <b style='color:var(--gold)'>The skeleton, labels, and readouts are demo illustration</b> — no real recording of anyone is shown here.",
+  principle:"Motion exists to keep a promise: <b>the game only rewards movement that really happened, done the way it was meant to be done.</b> Capture is explicit, processing is local, and raw video is not kept — the skeleton is the souvenir, not footage of your living room.",
+  foot:["Health RPG Motion is an in-development personal project. It is not a medical product, not medical advice, and not clinically validated.",
+        "Everything in the demo panel is an illustration with demo labels — no real recordings or health data live here."] },
+
+{ id:"delveunder", num:"003", repo:"https://github.com/SumChenn-Dev/delveunder-highlights", repoLabel:"Highlights repo", theme:"theme-under", name:"DELVEUNDER",
+  stage:"Teaser · Visual Learning", hp:"5,200", hpLabel:"Coding drills",
+  rarity:"★ Secret Rare Teaser", type:"Visual Learning / EE", stars:"★★★★☆",
+  art:artUnder,
+  moves:[["5,200 Drills","Generated coding drills across 5 language views, with misconception-tagged distractors and review scheduling.","DRILLS"],
+         ["Mentor Lenses","Five helpers — Guide, Engineer, Visual, Debugger, Bench — wired in as mentor lenses.","HINT"]],
+  back:"A visual learning notebook in private testing: peel layers, get mentor-lens hints, and drill until it sticks. Still a teaser.",
+  points:[["Five helpers:","Guide · Engineer · Visual · Debugger · Bench mentor lenses"],
+          ["5,200 drills:","5 language views, misconception-tagged distractors, review scheduling"],
+          ["Code Break:","answer leak fixed in all 13 programs; observation-first gating"],
+          ["EE/FE bench:","exact analytic math; audited problems at 99.98% (one error fixed)"],
+          ["Proof:","1,050 automated tests; feedback notepad for his tester"]],
+  tech:["Notebook shell","Mentor lenses","Coding drills","EE/FE bench","1,050 tests"],
+  caption:"Card 003 — DELVEUNDER. A teaser while it's under testing & development in private testing.",
+  tag:"Peel back the layers of the things around you and watch how they really work — a notebook shell, five mentor lenses, and 5,200 coding drills. Pictures first, textbook walls never.",
+  badges:[["Under testing & development","g"],["Teaser only","v"],["Private testing",""]],
+  storyIntro:"Most explanations of how things work start with a wall of text. DELVEUNDER (formerly Underpage) starts with a picture you can pull apart.",
+  story:[["Curiosity, visual first","Sum learns by seeing and touching. DELVEUNDER is built the same way: diagrams, layers, and things that move when you poke them."],
+         ["A notebook, live in private testing","The notebook shell is live in private testing with a friend — pages you flip, experiments you run, and a feedback notepad so the tester can report what confused them, right where it happened."],
+         ["Five helpers, 5,200 drills","Guide, Engineer, Visual, Debugger, and Bench are wired in as mentor lenses. Behind them sits a drill engine: 5,200 generated coding drills across 5 language views, wrong answers tagged by misconception, and review scheduling so practice comes back before it fades."],
+         ["Bench lane, honestly audited","The EE/FE bench lane is in development with exact analytic math and independently audited generated problems — 99.98% answer accuracy in audit, the one error fixed. Code Break's answer leak is fixed across all 13 programs, and 1,050 automated tests guard the whole thing."]],
+  features:[["▤","Peel-back layers","Every topic is a stack of layers. Peel one back and the machinery underneath is drawn, labeled, and moving."],
+            ["✎","Notebook shell + feedback notepad","Learn inside a lab notebook, live in private testing — with a feedback notepad so his tester can flag confusion in the moment."],
+            ["✦","Five mentor lenses","Guide, Engineer, Visual, Debugger, and Bench: deterministic help through five lenses — the same question always earns the same, explainable hint."],
+            ["☰","5,200 coding drills","Generated drills across 5 language views. Distractors are tagged by the misconception they catch, and review scheduling brings drills back before they fade."],
+            ["⚡","EE/FE bench lane","Electrical-engineering and FE-style problems with exact analytic math — independently audited at 99.98% answer accuracy, the one error fixed."],
+            ["✓","Code Break + 1,050 tests","25 Learn · 24 Practice · 13 Code Break. The Code Break answer leak is fixed across all 13 programs with observation-first gating, guarded by 1,050 automated tests."]],
+  demo:"delveunder",
+  demoTitle:"Demo layer peel",
+  demoIntro:"A tiny taste of the idea: drag the slider to peel the cover layer back. <b style='color:var(--gold)'>This is a demo illustration</b>, not the actual app — the real notebook is in private testing.",
+  principle:"DELVEUNDER is <b>under testing & development</b> — this showcase is a teaser on purpose. No public link, no deep internals, just the shape of the idea until Sum says it's ready to open. The current peeled-book mark is a placeholder pending Sum's own drawing, not final branding.",
+  foot:["DELVEUNDER is a personal project currently under testing & development, in private testing with a friend.",
+        "Activity counts (25 Learn · 24 Practice · 13 Code Break), 5,200 drills, and 1,050 tests are current build numbers; the peel demo is an illustration, not the real app. The peeled-book mark is placeholder art pending Sum's own drawing."] },
+
+{ id:"vhs", num:"004", repo:"https://github.com/SumChenn-Dev/vhs-archival-pipeline-public", repoLabel:"View repo", theme:"theme-vhs", name:"VHS Archival Pipeline",
+  stage:"Archive · Family Tapes", hp:"720×480", hpLabel:"Native NTSC",
+  rarity:"★ Ultra Rare", type:"Preservation / Video", stars:"★★★★★",
+  art:artVhs,
+  moves:[["Honest Capture","Native 720×480, no fake upscale, no enhancement theater.","NATIVE"],
+         ["Verify Everything","Frame counts, audio hashes, SSIM/PSNR, checksums.","PROOF"]],
+  back:"Digitizing family NTSC tapes the honest way: capture what's actually on the tape, prove the encode is faithful, and never delete a master.",
+  points:[["Native capture:","720×480 NTSC, exactly what's on the tape"],
+          ["Masters sacred:","original captures are never deleted"],
+          ["Verified encodes:","ffmpeg metrics — frames, audio hash, SSIM/PSNR"],
+          ["Family cabinet:","a VHS-cabinet player concept for easy watching"]],
+  tech:["NTSC capture","H.265 archival","ffmpeg verification","Checksums","Viewing copies"],
+  caption:"Card 004 — VHS Archival Pipeline. Example numbers are labeled demo.",
+  tag:"Family tapes, preserved without the fake glow-up: native-resolution capture, mathematically verified archival encodes, and masters that never get deleted.",
+  badges:[["★ Personal project",""],["Preservation-first","v"],["In progress","g"]],
+  storyIntro:"Old tapes fade a little more every year. The job isn't to make them look like movies — it's to save exactly what they are.",
+  story:[["Tapes don't wait","Family NTSC tapes degrade whether anyone watches them or not. Digitizing them well is a race against chemistry."],
+         ["Capture what's there","The pipeline captures at native 720×480 — no fake upscaling, no enhancement filters pretending the tape was something it wasn't."],
+         ["Prove it, don't trust it","Every archival encode is verified with ffmpeg metrics: frame counts, audio hashes, SSIM/PSNR, and checksums. If it doesn't match, it doesn't ship."],
+         ["Make it watchable","Verified masters become friendly viewing copies, with a VHS-cabinet player concept so family can just pick a tape and press play."]],
+  features:[["▭","Native 720×480 capture","What's on the tape is what you get. Honest pixels, honest interlacing, no invented detail."],
+            ["♾","Masters never deleted","The original captures are the archive. Everything else is a copy that can be remade from them."],
+            ["✓","Encode verification","Frame counts, audio hash, SSIM/PSNR, and checksums checked on every H.265 archival encode — proof, not vibes."],
+            ["▷","Viewing copies","Smaller, friendly copies for actually watching, generated from the verified masters."],
+            ["▦","VHS-cabinet concept","A player styled like a tape cabinet: pull a cassette off the shelf, slide it in, watch. Built for family, not file managers."],
+            ["⚖","No enhancement theater","No AI sharpening, no fake HD. Restoration means faithful, and faithful is checkable."]],
+  demo:"vhs",
+  demoTitle:"Demo verification panel",
+  demoIntro:"What one tape's paperwork looks like. <b style='color:var(--gold)'>All sizes and values below are generic demo examples</b> — no real tape, title, or family detail is shown.",
+  principle:"Preservation rule number one: <b>the master is sacred and the copy must prove itself.</b> If an encode can't show matching frame counts, audio hash, and quality metrics, it isn't an archive — it's a rumor.",
+  foot:["A personal preservation project. No family names, tape titles, photos, or private links appear anywhere on this page.",
+        "Example sizes and metric values in the demo panel are generic illustrations."] },
+
+{ id:"canon", num:"005", repo:"https://github.com/SumChenn-Dev/camera-exploration-lab", repoLabel:"View repo", theme:"theme-canon", name:"Canon Camera Exploration Lab",
+  stage:"Lab · Old Camera, New Tricks", hp:"SX40 HS", hpLabel:"PowerShot",
+  rarity:"★ Rare Holo", type:"Hardware / Research", stars:"★★★★☆",
+  art:artCanon,
+  moves:[["Live View","CHDK / CHDKPTP research to see what the camera sees.","STREAM"],
+         ["Moon Archive","152 SX40 Moon sessions spanning 2017–2025, catalogued and backed up checksum-verified.","MOON"]],
+  back:"An old PowerShot SX40 HS, still working: live-view research, telemetry, and a rediscovered Moon archive.",
+  points:[["CHDK research:","live view via CHDK / CHDKPTP"],
+          ["Telemetry:","camera state over IPC; experiments recorded"],
+          ["Moon archive:","152 sessions, 2017–2025, catalogued"],
+          ["Backup:","checksum-verified"],
+          ["Next:","phase / mineral-Moon mosaics, thousands of frames"]],
+  tech:["SX40 HS","CHDK","Telemetry / IPC","Moon archive","Checksum-verified"],
+  caption:"Card 005 — Canon Camera Exploration Lab, now with the rediscovered SX40 Moon archive. HUD values are demo.",
+  tag:"An old bridge camera, interrogated with respect — CHDK live view, a telemetry bridge, disciplined experiment recording, and a rediscovered archive of 152 Moon sessions spanning 2017–2025.",
+  badges:[["★ In progress","g"],["Hardware lab",""],["152 Moon sessions","v"]],
+  storyIntro:"Some cameras retire. This one got a lab coat.",
+  story:[["An old camera with secrets","The PowerShot SX40 HS is long past its product cycle — which makes it perfect for exploration. Nothing to void, everything to learn."],
+         ["See what it sees","CHDK and CHDKPTP open a research path to live view: pulling the camera's own view out to a computer, frame by frame. A telemetry bridge over IPC exposes camera state, and every experiment records itself persistently."],
+         ["The Moon archive resurfaces","Then the archive turned up: 152 Moon sessions shot on this camera spanning 2017–2025, now catalogued and backed up checksum-verified. Eight years of looking up, accounted for."],
+         ["Thousands of frames, one Moon","Next up is phase and mineral-Moon mosaic work planned from those thousands of frames — the old glass still has a job, and now it has the data to prove it."]],
+  features:[["◎","CHDK live-view research","Exploring what the camera's live view can stream through CHDK / CHDKPTP, and how reliably."],
+            ["⇄","Telemetry bridge / IPC","Camera state bridged to the desktop so scripts and tools can watch and respond."],
+            ["☰","Persistent experiment recording","Every experiment logs itself — settings, state, outcome. Failed runs are data too, especially failed runs."],
+            ["☾","152 Moon sessions, 2017–2025","The rediscovered SX40 Moon archive: every session catalogued and backed up checksum-verified, so nothing is silently lost."],
+            ["◐","Phase / mineral-Moon mosaics","Planned mosaic work from thousands of archived frames — phases and mineral color, built from what the camera actually captured."],
+            ["♻","Keep hardware alive","The greenest camera is the one already on the shelf. Exploration, honestly labeled — research in progress, not a finished product."]],
+  demo:"canon",
+  demoTitle:"Demo camera HUD",
+  demoIntro:"A mock of the lab's heads-up view. <b style='color:var(--gold)'>Every readout is a demo value</b> — switch modes to see what each experiment watches.",
+  principle:"The lab rule: <b>measure, record, then claim.</b> An old camera can still surprise you — but only the experiment log gets to say how, and only a checksum gets to say the Moon archive is safe.",
+  foot:["An in-progress personal research lab. Readouts in the demo panel are illustrative demo values; the Moon archive counts (152 sessions, 2017–2025) are the real catalogue numbers. No family photos or details appear here.",
+        "Canon and PowerShot are trademarks of their owner; this is an independent hobby project, not affiliated with or endorsed by Canon."] },
+
+{ id:"pico", num:"006", repo:"https://github.com/SumChenn-Dev/mini-camera-panhead-pico-public", repoLabel:"View repo", theme:"theme-pico", name:"Pico Pan Head",
+  stage:"Hardware · Mini Rig", hp:"PICO", hpLabel:"Controlled",
+  rarity:"★ Rare Holo", type:"Hardware / Firmware / CAD", stars:"★★★★☆",
+  art:artPico,
+  moves:[["Pan Sweep","A mini camera head that turns on command, smoothly.","SWEEP"],
+         ["Small & Honest","Hardware, firmware, and CAD — sized to the job.","BUILD"]],
+  back:"A Raspberry Pi Pico-controlled mini camera pan head: small hardware, small firmware, and a CAD-modeled body, built to point a camera where it's told.",
+  points:[["Pico brain:","Raspberry Pi Pico runs the show"],
+          ["Hardware + firmware:","motors, wiring, and code together"],
+          ["CAD body:","modeled parts, designed to fit"],
+          ["Public snapshot:","a sanitized version exists to share"]],
+  tech:["Raspberry Pi Pico","Firmware","CAD design","Mini camera rig"],
+  caption:"Card 006 — Pico Pan Head. The sweep visual is a demo.",
+  tag:"A pocket-sized camera head with a Pico for a brain — hardware, firmware, and CAD meeting in one small, deliberate build.",
+  badges:[["★ Personal project",""],["Hardware build","v"],["Public snapshot","g"]],
+  storyIntro:"Sometimes the rig you need doesn't exist at the size you need it. So you model it, wire it, and code it.",
+  story:[["A small problem","Pointing a mini camera precisely — and repeatably — called for a head built to exactly that job, not a borrowed tripod trick."],
+         ["CAD first","The body is modeled in CAD so the camera, motor, and mount agree with each other before anything is cut or printed."],
+         ["Pico in charge","A Raspberry Pi Pico runs the firmware: take a command, move the head, hold position. Simple brain, single job, done well."],
+         ["Shared, sanitized","A cleaned-up public snapshot of the project exists — the build is meant to be learned from, not just admired."]],
+  features:[["↔","Motorized pan","The head turns the camera side to side on command — the one axis this rig was built to own."],
+            ["▣","Pico-controlled","Raspberry Pi Pico firmware keeps the control loop small, understandable, and hackable."],
+            ["✎","CAD-modeled body","Parts designed digitally first, so fit is a decision instead of a surprise."],
+            ["⚙","Hardware + firmware together","Wiring, power, and code designed as one system — the EE way, at desk scale."],
+            ["♻","Built from the parts bin spirit","Small, repairable, and understandable end to end. No black boxes."],
+            ["↗","Sanitized public snapshot","A shareable version of the project exists for anyone who wants to see how it came together."]],
+  demo:"pico",
+  demoTitle:"Demo pan sweep",
+  demoIntro:"Drag the slider to swing the demo head. <b style='color:var(--gold)'>Angles here are a demo illustration</b> — not measured specs from the real rig.",
+  principle:"Small rig, clear contract: <b>one job, done deliberately.</b> No invented specs on this card — when the real numbers are measured, they can earn their place here.",
+  foot:["A personal hardware build. The sweep visual and its angles are a labeled demo, not performance measurements."] },
+
+{ id:"astro", num:"007", repo:"https://github.com/SumChenn-Dev/astrolog-highlights", repoLabel:"Highlights repo", theme:"theme-astro", name:"AstroLog Highlights",
+  stage:"Archive · Night Sky", hp:"380", hpLabel:"Observations",
+  rarity:"★ Secret Rare", type:"Astrophotography / Automation", stars:"★★★★★",
+  art:artAstro,
+  moves:[["Super-Stacks","10 multi-night super-stacks built from 4,348 best subs, linear masters retained, provenance kept.","STACK"],
+         ["No AI Generation","Deterministic / reconstructive processing only — vibrancy tuned to Sum's own edit taste.","HONEST"]],
+  back:"Import complete: 37k+ Seestar S50 files across 380 observations, hash-imported, plate-solved, and linked — 806 distinct highlights traced back to their raw stacks.",
+  points:[["Import complete:","37k+ files · 380 observations, grouped by target"],
+          ["806 highlights:","distinct, each linked back to its raw stack"],
+          ["10 super-stacks:","4,348 best subs · linear masters retained"],
+          ["Vibrancy tuning:","deterministic/reconstructive, matched to Sum's edit taste"],
+          ["Tonight planner:","atmosphere, Moon, horizon windows, next needed target"]],
+  tech:["Seestar S50","Plate solving","Super-stacks","Provenance","Tonight planner"],
+  caption:"Card 007 — AstroLog Highlights. Import complete; showcase cards of the super-stacks are in preview, not merged yet. Card art is a schematic star chart, not a photo.",
+  tag:"37k+ night-sky frames across 380 observations, organized by automation and verified by the stars themselves — 806 highlights, 10 super-stacks, a Tonight planner, and a hard rule: no AI generation in his images, ever.",
+  badges:[["Import complete",""],["No AI generation","g"],["Showcase cards in preview","v"]],
+  storyIntro:"A smart telescope makes capturing easy and organizing brutal. AstroLog is the librarian the archive deserved — and the import is now done.",
+  story:[["Dump it and walk away","Sum won't manually categorize thousands of frames — so he doesn't. Files get dumped as-is and the automation takes it from there."],
+         ["Import complete","The full archive is in: 37k+ files across 380 observations, hash-imported, deduplicated, grouped by target, and plate-solved so the star field itself verifies what each target actually is."],
+         ["806 highlights, 10 super-stacks","806 distinct highlights are linked back to their raw stacks, and 10 multi-night super-stacks have been built from 4,348 best subs — linear masters retained, provenance kept for every result."],
+         ["Tuned to his eye, planned for tonight","A vibrancy workflow is being tuned to match Sum's own edit taste, and a companion planner gives a Tonight verdict — atmosphere, Moon, horizon windows, and which target the archive needs next. Showcase flip-cards of the super-stacks are in preview, not merged yet."]],
+  features:[["⇩","Import complete: 37k+ files","The whole Seestar S50 archive is in — 380 observations, hash-imported and grouped by target with zero manual categorizing."],
+            ["★","806 distinct highlights","Every highlight is linked back to its raw stack, so any pick can be traced to the frames it came from. Sum approves the final selections."],
+            ["✧","10 super-stacks, 4,348 subs","Multi-night super-stacks built from the best subs across nights, linear masters retained and provenance kept. Plate-solving verifies each target from the stars."],
+            ["◐","Vibrancy, tuned to his taste","Star separation, a color-preserving stretch, and saturation on the starless layer — deterministic/reconstructive only, tuned to match Sum's own edits."],
+            ["☾","Tonight planner","A companion planner's Tonight verdict: atmosphere, Moon, horizon windows, and which target the archive needs next. His actual location stays private."],
+            ["⚖","No AI generation — proudly","Nothing invents detail that wasn't captured. Showcase flip-cards of the super-stacks are in preview and not merged yet — when they land, they'll be the real stacks."]],
+  demo:"astro",
+  demoTitle:"Demo archive pipeline",
+  demoIntro:"How a night's dump becomes a verified highlight — now at full archive scale. <b style='color:var(--gold)'>The chart is a schematic illustration, not a photograph</b>; the counts are the real import numbers.",
+  principle:"The AstroLog rule, stated proudly: <b>no AI generation in his images — deterministic/reconstructive processing only, provenance kept.</b> A highlight earns its place by what the telescope actually captured. Showcase cards of the super-stacks are in preview, not merged yet.",
+  foot:["A personal astrophotography archive project: 37k+ files, 380 observations, 806 distinct highlights, 10 super-stacks from 4,348 best subs.",
+        "All artwork here is schematic illustration — no astrophotographs, locations, light-pollution details, or watermark details are shown. Showcase flip-cards are in preview, not merged yet."] }
+];
+
+/* ============ Demo panels ============ */
+function demoHealth(p){
+  return '<div class="dash"><div class="dash-head"><div class="who"><div class="avatar" aria-hidden="true">S</div>'
+  +'<div><h4>Player One <span class="demo-tag">Demo</span></h4>'
+  +'<div class="title-line">“The One Who Walked Once More” · Level 24 (demo)</div></div></div>'
+  +'<span class="badge v">Game Mode · System HUD</span></div>'
+  +'<div class="dash-grid"><div class="dash-main">'
+  +'<div class="xp-row"><span><b>Level 24</b> → 25</span><span class="mono">7,420 / 10,000 XP (demo)</span></div>'
+  +'<div class="bar" role="img" aria-label="Demo experience bar, 74 percent full"><i data-w="74"></i></div>'
+  +'<div class="tabs" role="tablist" aria-label="Demo trend charts">'
+  +'<button class="tab" role="tab" aria-selected="true" data-chart="sleep" type="button">Sleep</button>'
+  +'<button class="tab" role="tab" aria-selected="false" data-chart="activity" type="button">Activity</button>'
+  +'<button class="tab" role="tab" aria-selected="false" data-chart="heart" type="button">Heart</button></div>'
+  +'<div class="chart-box" id="chart-box"></div><p class="chart-note" id="chart-note"></p></div>'
+  +'<div class="dash-side"><div><p class="side-h">Today\'s quests · demo</p>'
+  +'<div class="quest done"><span class="box">✓</span><span class="q-name">Morning mobility routine</span><span class="q-xp">+40 XP</span></div>'
+  +'<div class="quest done"><span class="box">✓</span><span class="q-name">Home exercise set</span><span class="q-xp">+60 XP</span></div>'
+  +'<div class="quest"><span class="box">✓</span><span class="q-name">Court Arena pickleball session</span><span class="q-xp">+80 XP</span></div>'
+  +'<div class="quest"><span class="box">✓</span><span class="q-name">Log how the foot feels</span><span class="q-xp">+15 XP</span></div></div>'
+  +'<div><p class="side-h">Stats · demo</p>'
+  + [["STR",62],["END",71],["MOB",54],["BAL",47],["REC",66]].map(function(s){
+      return '<div class="stat"><span class="k">'+s[0]+'</span><span class="bar"><i data-w="'+s[1]+'"></i></span><span class="v">'+s[1]+'</span></div>';}).join("")
+  +'</div><div><p class="side-h">Mech evolution</p><div class="evo">'
+  +'<div class="form"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="12" y="14" width="24" height="20" rx="4" fill="#5a6390"/><circle cx="19" cy="23" r="2.6" fill="#53e9ff"/><circle cx="29" cy="23" r="2.6" fill="#53e9ff"/><path d="M18 34v8M30 34v8" stroke="#5a6390" stroke-width="4" stroke-linecap="round"/><path d="M24 14V7" stroke="#5a6390" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="6" r="2.4" fill="#ffd166"/></svg><div class="fn">Junkbot</div><div class="fl">Start</div></div>'
+  +'<span class="arrow" aria-hidden="true">→</span>'
+  +'<div class="form now"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6 L38 16 L34 36 L24 42 L14 36 L10 16 Z" fill="#4a6fe0"/><rect x="16" y="18" width="16" height="4" rx="2" fill="#53e9ff"/><circle cx="24" cy="30" r="4.5" fill="#eaffff"/><path d="M10 16 L2 10 L6 24 ZM38 16 L46 10 L42 24 Z" fill="#6a4fd0"/></svg><div class="fn">Atom</div><div class="fl">Current · demo</div></div>'
+  +'<span class="arrow" aria-hidden="true">→</span>'
+  +'<div class="form"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 L40 14 L36 38 L24 44 L12 38 L8 14 Z" fill="#2b3a8f"/><path d="M24 4 L30 14 L24 20 L18 14 Z" fill="#ffd166"/><rect x="15" y="20" width="18" height="4.4" rx="2.2" fill="#53e9ff"/><circle cx="24" cy="32" r="5" fill="#53e9ff"/><path d="M8 14 L0 6 L4 22 ZM40 14 L48 6 L44 22 Z" fill="#3a2f8f"/></svg><div class="fn">Armored</div><div class="fl">Locked</div></div>'
+  +'</div></div></div></div></div>';
+}
+
+function demoMotion(){
+  return '<div class="demo-panel"><div class="panel-head"><h4>Tracking view · demo</h4><span class="demo-tag">Demo illustration</span></div>'
+  +'<div class="demo-grid"><div class="demo-visual">'+skeletonSVG("skel-anim")+'</div>'
+  +'<div><p class="side-h">What the module watches</p><ul class="check-list">'
+  +'<li><span class="tick">✓</span><span><b>Body + hands</b> — landmarks tracked together, live</span></li>'
+  +'<li><span class="tick">✓</span><span><b>Depth lock</b> — position in the room, not just the frame</span></li>'
+  +'<li><span class="tick">✓</span><span><b>Form labels</b> — squat depth and posture called out per rep (demo)</span></li>'
+  +'<li><span class="tick">✓</span><span><b>Explicit capture</b> — recording starts only when Sum starts it</span></li>'
+  +'<li><span class="tick">✓</span><span><b>No raw-video retention</b> — the skeleton is kept, the footage is not</span></li>'
+  +'</ul><p class="chart-note">Animated demo skeleton. No real person, recording, or measurement is shown.</p></div></div></div>';
+}
+
+function demoDelveUnder(){
+  return '<div class="demo-panel"><div class="panel-head"><h4>Peel a layer · demo</h4><span class="demo-tag">Demo illustration</span></div>'
+  +'<div class="demo-grid"><div class="demo-visual">'
+  +'<svg viewBox="0 0 320 210" role="img" aria-label="Demo diagram: a cover layer peeling back to reveal a circuit">'
+  +'<rect width="320" height="210" fill="#171a36"/>'
+  +'<g stroke="#ffb35c" stroke-width="3" fill="none" stroke-linecap="round"><path d="M50 150 H130 L160 110 H270"/><path d="M50 80 H110 L146 110"/><circle cx="50" cy="150" r="5" fill="#ffb35c"/><circle cx="270" cy="110" r="5" fill="#ffb35c"/><circle cx="50" cy="80" r="5" fill="#ffb35c"/></g>'
+  +'<rect x="146" y="92" width="36" height="36" rx="6" fill="#0d0f22" stroke="#53e9ff" stroke-width="2.5"/>'
+  +'<g stroke="#53e9ff" stroke-width="2.5"><path d="M154 92 V78 M164 92 V78 M174 92 V78 M154 128 V142 M164 128 V142 M174 128 V142"/></g>'
+  +'<g id="peel-cover"><rect x="30" y="24" width="260" height="162" rx="14" fill="#3a2f8f"/>'
+  +'<rect x="30" y="24" width="260" height="162" rx="14" fill="none" stroke="#ffb35c" stroke-width="2"/>'
+  +'<text x="160" y="100" text-anchor="middle" fill="#f2f3ff" font-size="19" font-weight="bold">How does it work?</text>'
+  +'<text x="160" y="126" text-anchor="middle" fill="#c9b8ff" font-size="12">peel the layer →</text></g></svg>'
+  +'<label class="side-h" for="peel-range" style="display:block;margin-top:14px">Peel the cover</label>'
+  +'<input type="range" id="peel-range" min="0" max="100" value="0" aria-label="Peel the cover layer (demo)">'
+  +'</div><div><p class="side-h">Inside the notebook</p>'
+  +'<div class="counts" style="margin-top:0">'
+  +'<div class="count"><div class="n">25</div><div class="l">Learn</div></div>'
+  +'<div class="count"><div class="n">24</div><div class="l">Practice</div></div>'
+  +'<div class="count"><div class="n">13</div><div class="l">Code Break</div></div></div>'
+  +'<p class="chart-note">Current activity counts — alongside 5,200 coding drills, five mentor lenses, and 1,050 automated tests. The peel above is a demo of the idea; the real app is in private testing, so no link yet.</p>'
+  +'</div></div></div>';
+}
+
+function demoVhs(){
+  function row(lbl,val,w){return '<div class="size-row"><div class="lbl"><span>'+lbl+'</span><b>'+val+'</b></div>'
+    +'<div class="bar"><i data-w="'+w+'"></i></div></div>';}
+  return '<div class="demo-panel"><div class="panel-head"><h4>One tape\'s paperwork · demo</h4><span class="demo-tag">Generic demo numbers</span></div>'
+  +'<div class="demo-grid"><div><p class="side-h">Sizes (demo example)</p>'
+  + row("Archival master capture","100 units (demo)",100)
+  + row("H.265 archival encode","38 units (demo)",38)
+  + row("Family viewing copy","12 units (demo)",12)
+  +'<p class="chart-note">Relative sizes are illustrative. The master is never deleted; copies can always be remade from it.</p></div>'
+  +'<div><p class="side-h">Verification checklist</p><ul class="check-list">'
+  +'<li><span class="tick">✓</span><span><b>Frame count</b> matches the master</span></li>'
+  +'<li><span class="tick">✓</span><span><b>Audio hash</b> matches</span></li>'
+  +'<li><span class="tick">✓</span><span><b>SSIM / PSNR</b> within the quality bar</span></li>'
+  +'<li><span class="tick">✓</span><span><b>Checksum</b> recorded for the archive</span></li>'
+  +'<li><span class="tick">✓</span><span><b>Native 720×480</b> — no fake upscale anywhere</span></li>'
+  +'</ul></div></div></div>';
+}
+
+function demoCanon(){
+  return '<div class="demo-panel"><div class="panel-head"><h4>Lab HUD · demo</h4><span class="demo-tag">Demo readouts</span></div>'
+  +'<div class="demo-grid"><div class="demo-visual">'+artCanon()+'</div>'
+  +'<div><div class="tabs" role="tablist" aria-label="Demo lab modes" style="margin-top:0">'
+  +'<button class="tab" role="tab" aria-selected="true" data-canon="live" type="button">Live view</button>'
+  +'<button class="tab" role="tab" aria-selected="false" data-canon="telemetry" type="button">Telemetry</button>'
+  +'<button class="tab" role="tab" aria-selected="false" data-canon="record" type="button">Experiment log</button>'
+  +'<button class="tab" role="tab" aria-selected="false" data-canon="moon" type="button">Moon archive</button></div>'
+  +'<div class="readout" id="canon-readout" aria-live="polite"></div>'
+  +'<p class="chart-note">Mock readouts for illustration — not measurements from the real camera.</p></div></div></div>';
+}
+
+function demoPico(){
+  return '<div class="demo-panel"><div class="panel-head"><h4>Pan sweep · demo</h4><span class="demo-tag">Demo illustration</span></div>'
+  +'<div class="demo-grid"><div class="demo-visual">'
+  +'<svg viewBox="0 0 320 210" role="img" aria-label="Demo diagram of a camera pan head at an adjustable angle">'
+  +'<rect width="320" height="210" fill="#1e0f2e"/>'
+  +'<path d="M52 66 A124 124 0 0 1 268 66" fill="none" stroke="#ffb35c" stroke-width="2.5" stroke-dasharray="5 7"/>'
+  +'<g id="pico-head"><path d="M160 128 L118 40 L202 40 Z" fill="#ff6f91" opacity=".16"/>'
+  +'<rect x="128" y="66" width="64" height="42" rx="9" fill="#131a2e" stroke="#53e9ff" stroke-width="2.5"/>'
+  +'<circle cx="160" cy="87" r="14" fill="#0a1030" stroke="#ff6f91" stroke-width="3"/><circle cx="160" cy="87" r="6" fill="#53e9ff"/>'
+  +'<path d="M160 108 V128" stroke="#ffb35c" stroke-width="6" stroke-linecap="round"/></g>'
+  +'<rect x="126" y="126" width="68" height="20" rx="7" fill="#2b1740" stroke="#ffb35c" stroke-width="2.5"/><circle cx="160" cy="136" r="6" fill="#ffd166"/>'
+  +'<g stroke="#a7abd0" stroke-width="6" stroke-linecap="round"><path d="M146 146 L116 188"/><path d="M174 146 L204 188"/><path d="M160 146 V188"/></g></svg>'
+  +'<label class="side-h" for="pico-range" style="display:block;margin-top:14px">Pan angle (demo)</label>'
+  +'<input type="range" id="pico-range" min="-45" max="45" value="0" aria-label="Pan angle in degrees (demo)">'
+  +'</div><div><p class="side-h">Demo readout</p>'
+  +'<div class="readout"><span class="k">command&nbsp;&nbsp;</span>pan_to(<span id="pico-angle">0</span>°) <span class="k">· demo</span><br>'
+  +'<span class="k">brain&nbsp;&nbsp;&nbsp;&nbsp;</span>Raspberry Pi Pico<br>'
+  +'<span class="k">body&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>CAD-modeled mount<br>'
+  +'<span class="k">specs&nbsp;&nbsp;&nbsp;&nbsp;</span>measured later — none invented here</div>'
+  +'<p class="chart-note">The slider swings a diagram, not the real rig. Angles are illustrative.</p></div></div></div>';
+}
+
+function demoAstro(p){
+  return '<div class="demo-panel"><div class="panel-head"><h4>Archive pipeline · demo</h4><span class="demo-tag">Schematic · approx. scale</span></div>'
+  +'<div class="demo-grid"><div class="demo-visual">'+artAstro()+'</div>'
+  +'<div><p class="side-h">From dump to highlight</p><ul class="check-list">'
+  +'<li><span class="tick">1</span><span><b>Import complete</b> — 37k+ files, 380 observations, no manual sorting</span></li>'
+  +'<li><span class="tick">2</span><span><b>Hash-import + plate-solve</b> — grouped by target, verified by the stars</span></li>'
+  +'<li><span class="tick">3</span><span><b>806 highlights</b> — distinct, each linked back to its raw stack</span></li>'
+  +'<li><span class="tick">4</span><span><b>10 super-stacks</b> — 4,348 best subs, linear masters retained</span></li>'
+  +'<li><span class="tick">5</span><span><b>Tonight planner</b> — atmosphere, Moon, horizon windows, next target</span></li>'
+  +'</ul><p class="chart-note">Schematic star chart — a diagram, not a photograph. No AI generation anywhere in the pipeline. Showcase cards of the super-stacks are in preview, not merged yet.</p></div></div></div>';
+}
+
+var DEMOS = {health:demoHealth, motion:demoMotion, delveunder:demoDelveUnder, vhs:demoVhs,
+             canon:demoCanon, pico:demoPico, astro:demoAstro};
+
+/* ============ Render deck ============ */
+var deck = document.getElementById("deck");
+var opened = {};   /* session state: survives showcase trips, reset by Reseal */
+
+function repoLink(p, cls){
+  return '<a class="'+cls+'" href="'+p.repo+'" target="_blank" rel="noopener noreferrer"'
+  +' aria-label="'+p.repoLabel+' for '+p.name+' on GitHub (opens in a new tab)">'
+  +p.repoLabel+' <span aria-hidden="true">\u2197</span></a>';
+}
+function cardHTML(p){
+  return '<div class="scene"><div class="tilt"><div class="card" tabindex="-1" role="button" aria-pressed="false"'
+  +' aria-label="'+p.name+' showcase card. Activate to flip the card and see project details.">'
+  +'<div class="face front"><div class="card-top"><div><div class="stage">'+p.stage+'</div>'
+  +'<div class="card-title">'+p.name+'</div></div>'
+  +'<div class="hp"><div class="n">'+p.hp+'</div><div class="l">'+p.hpLabel+'</div></div></div>'
+  +'<div class="art" aria-hidden="true">'+p.art()+'</div>'
+  +'<div class="badges"><span class="badge">'+p.rarity+'</span><span class="badge v">'+p.type+'</span></div>'
+  +'<div class="moves">'+p.moves.map(function(m){
+      return '<div class="move"><span><span class="name">'+m[0]+'</span><span class="desc">'+m[1]+'</span></span><span class="dmg">'+m[2]+'</span></div>';}).join("")
+  +'</div><div class="card-foot"><span class="stars" aria-hidden="true">'+p.stars+'</span>'
+  +'<span class="demo-tag">Demo data</span><span class="serial mono">'+p.num+' / DECK</span></div>'
+  +'<div class="foil"></div><div class="sparkle"></div><div class="glare"></div></div>'
+  +'<div class="face back" hidden><p class="sub">Project details · '+p.num+'</p><h2>'+p.name+'</h2><p>'+p.back+'</p><ul>'
+  + p.points.map(function(pt){return '<li><b>'+pt[0]+'</b> '+pt[1]+'</li>';}).join("")
+  +'</ul><div class="tech">'+p.tech.map(function(t){return '<span>'+t+'</span>';}).join("")+'</div>'
+  +'<div class="spacer"></div><div class="back-actions"><button class="open-btn" type="button" data-open="'+p.id+'">Open showcase →</button>'
+  +repoLink(p,"repo-link")+'</div>'
+  +'<div class="foil"></div><div class="sparkle"></div><div class="glare"></div></div>'
+  +'</div></div></div>';
+}
+
+var PACK_NUM = {health:"01", delveunder:"02", vhs:"03", canon:"04", pico:"05", astro:"06"};
+function packHTML(p){
+  if(p.id === "health"){
+    return '<div class="pack double" aria-label="Sealed 2-card booster pack containing Health RPG (001) and Health RPG Motion (002)">'
+    +'<div class="pack-body"><div class="pack-emblem double" aria-hidden="true">'+emblemDouble()+'</div>'
+    +'<div class="pack-name">Health RPG</div><div class="pack-type">Recovery / RPG · + Motion tracking</div>'
+    +'<span class="pack-badge">✦ 2-card pack · Double pull</span>'
+    +'<div class="pack-pair mono">001 Health RPG + 002 Motion</div>'
+    +'<p class="pack-inside">Two holographic cards inside — Motion is the movement-tracking module of the same app, tucked in behind the main card.</p>'
+    +'<div class="pack-foot"><span class="stars" aria-hidden="true">★★★★★</span>'
+    +'<span class="pack-serial mono">PACK 01 / 06 · 2 CARDS</span></div>'
+    +'<div class="crimp bottom" aria-hidden="true"></div><div class="foil"></div></div>'
+    +'<div class="pack-top"><div class="crimp" aria-hidden="true"></div>'
+    +'<div class="pack-brand">Sum\'s Project Deck · Double Booster</div>'
+    +'<button type="button" class="tear-strip" data-tear="health"'
+    +' aria-label="Tear open the Health RPG 2-card pack, containing Health RPG and Health RPG Motion. Drag across, tap, or press Enter.">'
+    +'<span class="scissors" aria-hidden="true">✂</span>Tear here →</button></div></div>';
+  }
+  return '<div class="pack" aria-label="Sealed booster pack containing the '+p.name+' card">'
+  +'<div class="pack-body"><div class="pack-emblem" aria-hidden="true">'+emblem(p)+'</div>'
+  +'<div class="pack-name">'+p.name+'</div><div class="pack-type">'+p.type+'</div>'
+  +'<p class="pack-inside">1 holographic project card inside.<br>'+p.rarity+' · flip it, then open the showcase.</p>'
+  +'<div class="pack-foot"><span class="stars" aria-hidden="true">'+p.stars+'</span>'
+  +'<span class="pack-serial mono">PACK '+PACK_NUM[p.id]+' / 06 · CARD '+p.num+'</span></div>'
+  +'<div class="crimp bottom" aria-hidden="true"></div><div class="foil"></div></div>'
+  +'<div class="pack-top"><div class="crimp" aria-hidden="true"></div>'
+  +'<div class="pack-brand">Sum\'s Project Deck · Booster</div>'
+  +'<button type="button" class="tear-strip" data-tear="'+p.id+'"'
+  +' aria-label="Tear open the '+p.name+' pack. Drag across, tap, or press Enter.">'
+  +'<span class="scissors" aria-hidden="true">✂</span>Tear here →</button></div></div>';
+}
+
+PROJECTS.forEach(function(p){
+  var slot = document.createElement("div");
+  slot.className = "slot sealed "+p.theme;
+  slot.id = "slot-"+p.id;
+  slot.innerHTML = '<div class="stage-box">'+cardHTML(p)+(p.id==="motion" ? "" : packHTML(p))+'</div>'
+    +'<div class="card-actions">'
+    +'<button class="btn primary when-sealed" type="button" data-tear-btn="'+p.id+'">'
+    +(p.id==="health" ? "Tear open the 2-card pack (001+002)"
+      : p.id==="motion" ? "Tear open the Health RPG pack"
+      : "Tear open pack "+p.num)+'</button>'
+    +'<button class="btn when-open" type="button" data-flip="'+p.id+'">Flip card</button>'
+    +'<button class="btn primary when-open" type="button" data-open="'+p.id+'">Open showcase</button>'
+    +'</div><p class="caption">'+p.caption+'</p>';
+  deck.appendChild(slot);
+});
+
+/* ============ Render showcases ============ */
+var showcasesEl = document.getElementById("showcases");
+PROJECTS.forEach(function(p){
+  var el = document.createElement("div");
+  el.className = "showcase "+p.theme;
+  el.id = "showcase-"+p.id;
+  el.setAttribute("aria-label", p.name+" showcase");
+  el.innerHTML =
+    '<button class="backlink" type="button" data-back>← Back to the deck</button>'
+    +'<div class="hero"><div class="hero-main"><p class="kicker">Showcase '+p.num+' · '+p.rarity+'</p><h2>'+p.name+'</h2>'
+    +'<p class="tag">'+p.tag+'</p><div class="hero-row">'
+    + p.badges.map(function(b){return '<span class="badge '+b[1]+'">'+b[0]+'</span>';}).join("")
+    +'<span class="demo-tag">Demo / mock data labeled</span></div>'
+    +'<div class="hero-actions">'+repoLink(p,"repo-btn")+'</div></div>'
+    +'<div class="hero-creature" aria-hidden="true">'+heroMotif(p)+'</div></div>'
+    +'<section><h3>The story</h3><p class="intro">'+p.storyIntro+'</p><div class="story">'
+    + p.story.map(function(s,i){return '<div class="step"><div class="num">'+(i+1)+'</div><h4>'+s[0]+'</h4><p>'+s[1]+'</p></div>';}).join("")
+    +'</div></section>'
+    +'<section><h3>What it does</h3><div class="features">'
+    + p.features.map(function(f){return '<div class="feature"><div class="icon" aria-hidden="true">'+f[0]+'</div><h4>'+f[1]+'</h4><p>'+f[2]+'</p></div>';}).join("")
+    +'</div></section>'
+    +'<section><h3>'+p.demoTitle+'</h3><p class="intro">'+p.demoIntro+'</p>'+DEMOS[p.demo](p)+'</section>'
+    +'<section><h3>The rule underneath</h3><div class="principle"><p>'+p.principle+'</p></div></section>'
+    +'<footer>'+p.foot.map(function(f){return '<p>'+f+'</p>';}).join("")
+    +'<p>More of Sum\'s work: <a href="https://github.com/SumChenn-Dev" target="_blank" rel="noopener">github.com/SumChenn-Dev</a></p>'
+    +'<p><button class="backlink" type="button" data-back>← Back to the deck</button></p></footer>';
+  showcasesEl.appendChild(el);
+});
+
+/* ============ Pack opening ============ */
+/* 6 packs, 7 cards: Health RPG (001) + Motion (002) share one 2-card pack. */
+var PACK_IDS = ["health","delveunder","vhs","canon","pico","astro"];
+var countEl = document.getElementById("pack-count");
+var sessionGen = 0;   /* bumped on reseal so pending pull timers can't reopen */
+function updateCount(){
+  var packs = PACK_IDS.filter(function(id){return opened[id];}).length;
+  var cards = PROJECTS.filter(function(p){return opened[p.id];}).length;
+  countEl.innerHTML = "<b>"+packs+" / 6</b> packs opened · <b>"+cards+" / 7</b> cards out";
+}
+function burst(slot, count){
+  if(reduced) return;
+  count = count || 26;
+  var colors = ["#53e9ff","#9d7bff","#ff6fd8","#ffd166","#5df2a6"];
+  var box = document.createElement("div"); box.className = "burst"; box.setAttribute("aria-hidden","true");
+  for(var i=0;i<count;i++){
+    var sp = document.createElement("i");
+    var ang = (i/count)*Math.PI*2, dist = 90+Math.random()*150;
+    sp.style.setProperty("--dx", (Math.cos(ang)*dist).toFixed(0)+"px");
+    sp.style.setProperty("--dy", (Math.sin(ang)*dist*0.75-40).toFixed(0)+"px");
+    sp.style.setProperty("--rot", (Math.random()*540-270).toFixed(0)+"deg");
+    sp.style.background = colors[i%colors.length];
+    sp.style.animationDelay = (Math.random()*0.12).toFixed(2)+"s";
+    box.appendChild(sp);
+  }
+  slot.querySelector(".stage-box").appendChild(box);
+  setTimeout(function(){ box.remove(); }, 1300);
+}
+/* Motion's slot only exists in the grid once its pack is opened (or in Cards mode) */
+function syncDoubleSlot(){
+  var motion = document.getElementById("slot-motion");
+  var health = document.getElementById("slot-health");
+  var midDoublePull = health.classList.contains("double-opening")
+                      && !motion.classList.contains("opened");
+  var hide = document.body.classList.contains("mode-packs")
+             && (!opened.motion || midDoublePull);
+  motion.classList.toggle("pack-hidden", hide);
+}
+function syncCardAccess(){
+  syncDoubleSlot();
+  PROJECTS.forEach(function(p){
+    var slot=document.getElementById("slot-"+p.id);
+    var accessible = document.body.classList.contains("mode-cards")
+      || (!!opened[p.id] && !slot.classList.contains("pack-hidden"));
+    var scene=slot.querySelector(".scene"), card=slot.querySelector(".card");
+    if("inert" in scene) scene.inert = !accessible;
+    card.tabIndex = accessible ? 0 : -1;
+    scene.setAttribute("aria-hidden", accessible ? "false" : "true");
+  });
+}
+function openPack(id, focusCard){
+  if(id === "motion") id = "health";          /* Motion lives in the Health RPG pack */
+  if(id === "health"){ openDoublePack(focusCard); return; }
+  var slot = document.getElementById("slot-"+id);
+  if(!slot || opened[id] || slot.classList.contains("opening")) return;
+  var gen = sessionGen;
+  opened[id] = true; updateCount(); syncCardAccess();
+  var card = slot.querySelector(".card");
+  if(reduced || document.body.classList.contains("mode-cards")){
+    slot.classList.remove("sealed"); slot.classList.add("opened");
+    if(focusCard) card.focus({preventScroll:true});
+    return;
+  }
+  slot.classList.remove("sealed"); slot.classList.add("opening");
+  burst(slot);
+  setTimeout(function(){
+    if(gen !== sessionGen) return;
+    slot.classList.remove("opening"); slot.classList.add("opened");
+    if(focusCard) card.focus({preventScroll:true});
+  }, 1450);
+}
+/* Double pull: tear -> Health RPG out first, Motion peeking behind it in the
+   wrapper -> Motion pulls out second and the pair fans into their two slots. */
+function openDoublePack(focusCard){
+  var health = document.getElementById("slot-health");
+  var motion = document.getElementById("slot-motion");
+  if(opened.health || health.classList.contains("opening")) return;
+  var gen = sessionGen;
+  opened.health = true; opened.motion = true;
+  updateCount();
+  var healthCard = health.querySelector(".card");
+  if(reduced || document.body.classList.contains("mode-cards")){
+    [health, motion].forEach(function(slot){
+      slot.classList.remove("sealed","opening"); slot.classList.add("opened");
+    });
+    syncCardAccess();
+    if(focusCard) healthCard.focus({preventScroll:true});
+    return;
+  }
+  /* Phase 1: tear + Health RPG pulls up, Motion peeks behind it */
+  health.classList.remove("sealed"); health.classList.add("opening","double-opening");
+  var peek = motion.querySelector(".scene").cloneNode(true);
+  peek.classList.add("peek-scene","theme-motion");
+  peek.removeAttribute("id"); peek.setAttribute("aria-hidden","true");
+  if("inert" in peek) peek.inert = true;
+  var peekBack = peek.querySelector(".face.back"); if(peekBack) peekBack.remove();
+  var peekFront = peek.querySelector(".face.front"); if(peekFront) peekFront.hidden = false;
+  var peekCard = peek.querySelector(".card");
+  if(peekCard){ peekCard.classList.remove("flipped"); peekCard.tabIndex = -1;
+                peekCard.removeAttribute("role"); peekCard.removeAttribute("aria-label"); }
+  health.querySelector(".stage-box").appendChild(peek);
+  burst(health, 34);
+  syncCardAccess();   /* Motion slot stays hidden until the second pull */
+  setTimeout(function(){
+    if(gen !== sessionGen){ peek.remove(); return; }
+    /* Phase 2: Motion pulls out and fans into its own slot (FLIP) */
+    var others = Array.prototype.slice.call(deck.querySelectorAll(".slot:not(.pack-hidden)"));
+    var before = others.map(function(el){ return el.getBoundingClientRect(); });
+    var healthRect = health.querySelector(".stage-box").getBoundingClientRect();
+    motion.classList.remove("sealed","pack-hidden");
+    motion.classList.add("opened","arriving","flying");
+    var motionScene = motion.querySelector(".scene");
+    var dest = motionScene.getBoundingClientRect();
+    var dx = (healthRect.left + 26) - dest.left;
+    var dy = (healthRect.top - 17) - dest.top;
+    peek.remove();
+    burst(motion, 34); burst(health, 20);
+    if(motionScene.animate){
+      motionScene.animate([
+        {transform:"translate("+dx+"px,"+dy+"px) rotate(5.5deg) scale(.99)"},
+        {transform:"translate("+(dx*0.35)+"px,"+(dy*0.55-26)+"px) rotate(-3deg) scale(1.02)", offset:.55},
+        {transform:"translate(0,0) rotate(0deg) scale(1)"}
+      ], {duration:780, easing:"cubic-bezier(.2,.85,.3,1)"});
+      health.querySelector(".scene").animate([
+        {transform:"translate(0,0) rotate(0deg)"},
+        {transform:"translate(-12px,-4px) rotate(-2.5deg)", offset:.45},
+        {transform:"translate(0,0) rotate(0deg)"}
+      ], {duration:780, easing:"cubic-bezier(.2,.85,.3,1)"});
+      others.forEach(function(el,i){
+        var now = el.getBoundingClientRect();
+        var ox = before[i].left-now.left, oy = before[i].top-now.top;
+        if(ox || oy) el.animate([
+          {transform:"translate("+ox+"px,"+oy+"px)"},
+          {transform:"translate(0,0)"}
+        ], {duration:650, easing:"cubic-bezier(.2,.85,.3,1)"});
+      });
+    }
+    syncCardAccess();
+    setTimeout(function(){
+      if(gen !== sessionGen) return;
+      health.classList.remove("opening","double-opening"); health.classList.add("opened");
+      motion.classList.remove("arriving","flying");
+      syncCardAccess();
+      if(focusCard) healthCard.focus({preventScroll:true});
+    }, 820);
+  }, 1500);
+}
+function reseal(){
+  sessionGen++;
+  opened = {}; updateCount();
+  PROJECTS.forEach(function(p){
+    var slot = document.getElementById("slot-"+p.id);
+    slot.classList.remove("opened","opening","double-opening","arriving","flying");
+    slot.classList.add("sealed");
+    slot.querySelectorAll(".peek-scene,.burst").forEach(function(el){ el.remove(); });
+    if(slot.getAnimations) slot.getAnimations({subtree:true}).forEach(function(a){ a.cancel(); });
+    setFlipped(p.id, false, true);
+    var strip = slot.querySelector(".tear-strip");
+    if(strip) strip.style.setProperty("--tear", 0);
+  });
+  setMode("packs"); syncCardAccess();
+}
+
+/* tear strip: drag across, tap, or keyboard */
+document.querySelectorAll(".tear-strip").forEach(function(strip){
+  var id = strip.getAttribute("data-tear");
+  var startX = null, dragged = 0;
+  strip.addEventListener("pointerdown", function(e){
+    startX = e.clientX; dragged = 0;
+    try{ strip.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  strip.addEventListener("pointermove", function(e){
+    if(startX === null) return;
+    dragged = Math.abs(e.clientX - startX);
+    var prog = Math.min(1, dragged/130);
+    strip.style.setProperty("--tear", prog.toFixed(2));
+    var top = strip.closest(".pack-top");
+    if(top && !reduced) top.style.transform = "translateX("+(prog*26)+"px) rotate("+(prog*2.2)+"deg)";
+    if(prog >= 0.62){ startX = null; if(top) top.style.transform=""; openPack(id, true); }
+  });
+  function endDrag(){
+    if(startX === null) return;
+    var wasDrag = dragged > 14;
+    startX = null;
+    var top = strip.closest(".pack-top");
+    if(top) top.style.transform = "";
+    strip.style.setProperty("--tear", 0);
+    if(!wasDrag) openPack(id, true);            /* tap / click */
+    else if(dragged > 55) openPack(id, true);   /* committed swipe */
+  }
+  strip.addEventListener("pointerup", endDrag);
+  strip.addEventListener("pointercancel", function(){ startX = null; strip.style.setProperty("--tear",0); });
+  strip.addEventListener("click", function(e){ e.preventDefault(); }); /* pointerup / keydown own it */
+  strip.addEventListener("keydown", function(e){
+    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openPack(id, true); }
+  });
+});
+document.querySelectorAll("[data-tear-btn]").forEach(function(b){
+  b.addEventListener("click", function(){ openPack(b.getAttribute("data-tear-btn"), true); });
+});
+document.getElementById("open-all").addEventListener("click", function(){
+  var gen = sessionGen;
+  var sealed = PACK_IDS.filter(function(id){return !opened[id];});
+  sealed.forEach(function(id,i){
+    setTimeout(function(){ if(gen === sessionGen) openPack(id, false); },
+               reduced ? 0 : i*260);
+  });
+});
+document.getElementById("reseal").addEventListener("click", reseal);
+
+/* mode toggle */
+function setMode(mode){
+  document.body.classList.toggle("mode-cards", mode === "cards");
+  document.body.classList.toggle("mode-packs", mode === "packs");
+  document.getElementById("mode-packs").setAttribute("aria-pressed", mode === "packs" ? "true" : "false");
+  document.getElementById("mode-cards").setAttribute("aria-pressed", mode === "cards" ? "true" : "false");
+  if(typeof syncCardAccess === "function") syncCardAccess();
+}
+document.getElementById("mode-packs").addEventListener("click", function(){ setMode("packs"); });
+document.getElementById("mode-cards").addEventListener("click", function(){ setMode("cards"); });
+updateCount(); syncCardAccess();
+
+/* ============ Tilt + holo + flip (per card) ============ */
+var flipTimers = {};
+function setFlipped(id, on, instant){
+  var slot = document.getElementById("slot-"+id);
+  var card = slot.querySelector(".card");
+  var front = card.querySelector(".face.front"), back = card.querySelector(".face.back");
+  var p = PROJECTS.filter(function(x){return x.id===id;})[0];
+  clearTimeout(flipTimers[id]);
+  if(on){ back.hidden = false; } else { front.hidden = false; }
+  if(instant || reduced){
+    card.classList.toggle("flipped", on);
+    front.hidden = on; back.hidden = !on;
+  } else {
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      card.classList.toggle("flipped", on);
+    });});
+    flipTimers[id] = setTimeout(function(){
+      if(on){ front.hidden = true; } else { back.hidden = true; }
+    }, 880);
+  }
+  card.setAttribute("aria-pressed", on ? "true" : "false");
+  card.setAttribute("aria-label", p.name+" showcase card"+(on
+    ? ", showing project details. Activate to flip back to the front."
+    : ". Activate to flip the card and see project details."));
+  var btn = slot.querySelector("[data-flip]");
+  if(btn) btn.textContent = on ? "Flip back" : "Flip card";
+}
+PROJECTS.forEach(function(p){
+  var slot = document.getElementById("slot-"+p.id);
+  var scene = slot.querySelector(".scene"), tilt = slot.querySelector(".tilt"), card = slot.querySelector(".card");
+  scene.addEventListener("pointermove", function(e){
+    var r = scene.getBoundingClientRect();
+    var px = (e.clientX-r.left)/r.width, py = (e.clientY-r.top)/r.height;
+    card.style.setProperty("--mx", (px*100).toFixed(1));
+    card.style.setProperty("--my", (py*100).toFixed(1));
+    if(!reduced) tilt.style.transform =
+      "rotateX("+((0.5-py)*16).toFixed(2)+"deg) rotateY("+((px-0.5)*20).toFixed(2)+"deg)";
+  });
+  scene.addEventListener("pointerleave", function(){
+    card.style.setProperty("--mx",50); card.style.setProperty("--my",50); tilt.style.transform = "";
+  });
+  card.addEventListener("click", function(e){
+    if(e.target.closest("[data-open], .repo-link")) return;
+    setFlipped(p.id, !card.classList.contains("flipped"));
+  });
+  card.addEventListener("keydown", function(e){
+    if(e.target !== card) return;
+    if(e.key === "Enter" || e.key === " "){
+      e.preventDefault(); setFlipped(p.id, !card.classList.contains("flipped"));
+    }
+  });
+  slot.querySelector("[data-flip]").addEventListener("click", function(){
+    setFlipped(p.id, !card.classList.contains("flipped"));
+  });
+});
+
+/* ============ Deck <-> showcase ============ */
+var lastOpened = null;
+function openShowcase(id){
+  lastOpened = id;
+  document.querySelectorAll(".showcase").forEach(function(el){
+    el.classList.toggle("active", el.id === "showcase-"+id);
+  });
+  document.body.classList.add("showcase-open");
+  window.scrollTo(0,0);
+  var el = document.getElementById("showcase-"+id);
+  el.querySelector("[data-back]").focus({preventScroll:true});
+  requestAnimationFrame(function(){
+    el.querySelectorAll(".bar i[data-w]").forEach(function(b){
+      b.style.width = b.getAttribute("data-w")+"%";
+    });
+  });
+}
+function closeShowcase(){
+  document.body.classList.remove("showcase-open");
+  document.querySelectorAll(".showcase").forEach(function(el){ el.classList.remove("active"); });
+  window.scrollTo(0,0);
+  if(lastOpened){
+    var slot = document.getElementById("slot-"+lastOpened);
+    slot.scrollIntoView({block:"center"});
+    var target = opened[lastOpened] || document.body.classList.contains("mode-cards")
+      ? slot.querySelector(".card") : slot.querySelector(".tear-strip");
+    if(target) target.focus({preventScroll:true});
+  }
+}
+document.querySelectorAll("[data-open]").forEach(function(b){
+  b.addEventListener("click", function(e){
+    e.stopPropagation(); openShowcase(b.getAttribute("data-open"));
+  });
+});
+document.querySelectorAll("[data-back]").forEach(function(b){
+  b.addEventListener("click", closeShowcase);
+});
+
+/* ============ Health demo charts ============ */
+function grid(w,h){var s="";for(var i=1;i<4;i++){var y=(h/4)*i;
+  s+='<line x1="34" y1="'+y+'" x2="'+(w-8)+'" y2="'+y+'" stroke="rgba(255,255,255,.1)" stroke-dasharray="3 5"/>';}return s;}
+function labels(days,w,h,unit){var s="",step=(w-52)/(days.length-1);
+  days.forEach(function(d,i){s+='<text x="'+(40+step*i)+'" y="'+(h+16)+'" fill="#767ca6" font-size="11" text-anchor="middle">'+d+'</text>';});
+  s+='<text x="34" y="-6" fill="#a7abd0" font-size="11">'+unit+' · demo</text>';return s;}
+function barChart(vals,days,color,unit){
+  var w=560,h=190,pad=18,max=Math.max.apply(null,vals)*1.15,step=(w-52)/(vals.length-1),bw=34,s=grid(w,h);
+  vals.forEach(function(v,i){var bh=(v/max)*(h-pad),x=40+step*i-bw/2,y=h-bh;
+    s+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+bh+'" rx="7" fill="'+color+'" opacity="'+(0.55+0.45*(v/max)).toFixed(2)+'"/>';
+    s+='<text x="'+(40+step*i)+'" y="'+(y-6)+'" fill="#f2f3ff" font-size="12" font-weight="700" text-anchor="middle">'+v+'</text>';});
+  return '<svg viewBox="0 -18 '+w+' '+(h+42)+'" role="img" aria-label="Demo bar chart, values '+vals.join(", ")+' '+unit+'">'+s+labels(days,w,h,unit)+'</svg>';}
+function lineChart(vals,days,color,unit){
+  var w=560,h=190,pad=26,min=Math.min.apply(null,vals),max=Math.max.apply(null,vals),
+      span=(max-min)||1,step=(w-52)/(vals.length-1),pts=[],s=grid(w,h);
+  vals.forEach(function(v,i){pts.push((40+step*i).toFixed(1)+","+(pad+((max-v)/span)*(h-pad*1.6)).toFixed(1));});
+  s+='<polyline points="'+pts.join(" ")+'" fill="none" stroke="'+color+'" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  s+='<polygon points="40,'+h+' '+pts.join(" ")+' '+(40+step*(vals.length-1))+','+h+'" fill="'+color+'" opacity=".14"/>';
+  vals.forEach(function(v,i){var x=40+step*i,y=pad+((max-v)/span)*(h-pad*1.6);
+    s+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="#0c1030" stroke="'+color+'" stroke-width="3"/>';
+    s+='<text x="'+x+'" y="'+(y-12)+'" fill="#f2f3ff" font-size="12" font-weight="700" text-anchor="middle">'+v+'</text>';});
+  return '<svg viewBox="0 -18 '+w+' '+(h+42)+'" role="img" aria-label="Demo line chart, values '+vals.join(", ")+' '+unit+'">'+s+labels(days,w,h,unit)+'</svg>';}
+var charts = {
+  sleep:{note:"Demo sleep scores for a made-up week. In the real app this is sleep stages + scores over time, with a plain-language read underneath.",
+         svg:barChart([72,68,81,77,84,90,86],["M","T","W","T","F","S","S"],"#9d7bff","score")},
+  activity:{note:"Demo daily movement for a made-up week. In the real app: activity and exercise trends from phone/watch, logged alongside PT sessions.",
+         svg:lineChart([42,55,48,66,61,88,74],["M","T","W","T","F","S","S"],"#53e9ff","active min")},
+  heart:{note:"Demo resting-heart-rate trend (synthetic values). In the real app: heart trends shown honestly, with device differences called out instead of blended away.",
+         svg:lineChart([64,63,65,62,61,62,60],["M","T","W","T","F","S","S"],"#ff6fd8","bpm")}
+};
+function showChart(key){
+  document.getElementById("chart-box").innerHTML = charts[key].svg;
+  document.getElementById("chart-note").textContent = charts[key].note;
+  document.querySelectorAll("[data-chart]").forEach(function(t){
+    t.setAttribute("aria-selected", t.getAttribute("data-chart")===key ? "true" : "false");
+  });
+}
+document.querySelectorAll("[data-chart]").forEach(function(t){
+  t.addEventListener("click", function(){ showChart(t.getAttribute("data-chart")); });
+});
+showChart("sleep");
+
+/* ============ Other demo widgets ============ */
+var peel = document.getElementById("peel-range");
+if(peel) peel.addEventListener("input", function(){
+  var cover = document.getElementById("peel-cover");
+  var v = Number(peel.value);
+  cover.setAttribute("transform", "translate("+(v*2.9)+" "+(-v*0.55)+") rotate("+(v*0.14)+" 290 24)");
+  cover.setAttribute("opacity", String(1 - v/130));
+});
+var canonModes = {
+  live:'<span class="k">mode&nbsp;&nbsp;&nbsp;&nbsp;</span>live view (demo)<br><span class="k">source&nbsp;&nbsp;</span>CHDK / CHDKPTP research path<br><span class="k">frame&nbsp;&nbsp;&nbsp;</span>streaming… (demo)<br><span class="k">status&nbsp;&nbsp;</span>exploring reliability',
+  telemetry:'<span class="k">mode&nbsp;&nbsp;&nbsp;&nbsp;</span>telemetry bridge (demo)<br><span class="k">channel&nbsp;</span>IPC to desktop tools<br><span class="k">state&nbsp;&nbsp;&nbsp;</span>camera reports, tools react<br><span class="k">status&nbsp;&nbsp;</span>bridge in progress',
+  record:'<span class="k">mode&nbsp;&nbsp;&nbsp;&nbsp;</span>experiment log (demo)<br><span class="k">run&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>settings + state + outcome<br><span class="k">kept&nbsp;&nbsp;&nbsp;&nbsp;</span>persistently, failures included<br><span class="k">status&nbsp;&nbsp;</span>reproduce, don\'t remember',
+  moon:'<span class="k">mode&nbsp;&nbsp;&nbsp;&nbsp;</span>moon archive (demo view)<br><span class="k">sessions&nbsp;</span>152 · 2017–2025, catalogued<br><span class="k">backup&nbsp;&nbsp;</span>checksum-verified<br><span class="k">next&nbsp;&nbsp;&nbsp;&nbsp;</span>phase / mineral-Moon mosaics planned'
+};
+function showCanon(key){
+  document.getElementById("canon-readout").innerHTML = canonModes[key];
+  document.querySelectorAll("[data-canon]").forEach(function(t){
+    t.setAttribute("aria-selected", t.getAttribute("data-canon")===key ? "true" : "false");
+  });
+}
+document.querySelectorAll("[data-canon]").forEach(function(t){
+  t.addEventListener("click", function(){ showCanon(t.getAttribute("data-canon")); });
+});
+showCanon("live");
+var picoRange = document.getElementById("pico-range");
+if(picoRange) picoRange.addEventListener("input", function(){
+  document.getElementById("pico-head").setAttribute("transform",
+    "rotate("+picoRange.value+" 160 128)");
+  document.getElementById("pico-angle").textContent = picoRange.value;
+});
+})();
+</script>
+</body>
+</html>
